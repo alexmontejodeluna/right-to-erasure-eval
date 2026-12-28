@@ -1,8 +1,8 @@
 """The answer key: who really appears in each piece.
 
 A person appears in a piece if it was made from something about them AND the text still points to them, even by the surnames alone or the street. The
-searches don't know the sources, so they can't afford to be that loose. When the same words could be two of the people behind the piece, they belong to
-the one that the sentence describes better: whose problem it tells, or who is named more precisely. A tie counts for both.
+searches don't know the sources, so they can't afford to be that loose. When the same words could be two customers, they belong to the one that the sentence
+describes better: whose problem it tells, or who is named more precisely. A tie counts for both.
 """
 
 from __future__ import annotations
@@ -11,7 +11,7 @@ import re
 
 from .derive import Piece
 from .names import level, spans, tokens
-from .world import Person, Text
+from .world import FIRST, Person, Text, plain
 
 SENTENCE = re.compile(r"(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÑ¿¡])|\n")
 EMPTY = set("a al con de del desde el en en la le los las no por porque que se si su un una y lo cada vez dia".split())
@@ -27,6 +27,14 @@ def told(detail: str, text: str) -> bool:
 class Key:
     def __init__(self, people: list[Person], texts: list[Text]):
         self.people, self.texts = {p.id: p for p in people}, {t.id: t for t in texts}
+        self.first: dict[str, set[str]] = {}
+        for p in people:
+            for name in filter(None, (p.first, FIRST[p.first])):
+                self.first.setdefault(plain(name).lower(), set()).add(p.id)
+
+    def _called(self, part: str) -> set[str]:
+        """Every customer with one of the first names of this part: the words may name somebody who is not behind the piece."""
+        return set().union(*(self.first.get(w, set()) for w in set(tokens(part))))
 
     def sources(self, piece: Piece) -> dict[str, list[str]]:
         """The people behind a piece, with what its sources tell about each one."""
@@ -44,11 +52,14 @@ class Key:
         found: set[str] = set()
         for part in SENTENCE.split(piece.body):
             levels = {i: n for i in behind if (n := level(self.people[i], part))}
-            where = {i: spans(self.people[i], part) for i in levels} if len(levels) > 1 else {}
-            score = {i: (n if n == 4 else 0, any(told(d, part) for d in behind[i]), n) for i, n in levels.items()}
+            if not levels:
+                continue
+            rivals = levels | {j: n for j in self._called(part) - set(levels) if (n := level(self.people[j], part)) > 1}
+            where = {i: spans(self.people[i], part) for i in rivals}
+            score = {i: (n if n == 4 else 0, any(told(d, part) for d in behind.get(i, [])), n) for i, n in rivals.items()}
             for i in levels:
-                rivals = [j for j in levels if j != i and any(a < d and c < b for a, b in where[i] for c, d in where[j])]
-                if all(score[i] >= score[j] for j in rivals):
+                same = [j for j in rivals if j != i and any(a < d and c < b for a, b in where[i] for c, d in where[j])]
+                if all(score[i] >= score[j] for j in same):
                     found.add(i)
         return found
 

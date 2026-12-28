@@ -65,3 +65,13 @@ def test_the_words_of_a_name_belong_to_whom_they_describe():
     assert key.about(Piece("D", "digest", "Francisco Gil llama. En Calle Hormiga 30 hay avería.", ["T1", "T2"])) == {"C2"}
     assert key.about(Piece("D", "digest", "Francisco llama.", ["T1", "T2"])) == {"C1", "C2"}
     assert key.stories(Piece("D", "digest", "A un cliente le robaron el móvil en el gimnasio.", ["T1", "T2"])) == {"C1"}
+
+
+def test_a_name_that_is_of_another_customer_does_not_count():
+    other = Person(
+        "C3", "Francisco", "Gil", "Sanz", "00012346X", "100 123 457", "francisco.gil@example.com", "Calle Hormiga 30, 1.º A", "Montesol", "FB-700124"
+    )
+    key = Key([P, other], [Text("T1", "C1", "chat", 1, "", {"C1": "name"}, {"C1": "en el gimnasio"})])
+    assert key.about(Piece("L", "log", "Pregunta: ¿Qué le pasa a Francisco Gil?", ["T1"])) == set()
+    assert key.about(Piece("L", "log", "Pregunta: ¿Qué le pasa a Francisco?", ["T1"])) == {"C1"}
+    assert key.about(Piece("L", "log", "Llama Concepción Muñoz Castro.", ["T1"])) == set()

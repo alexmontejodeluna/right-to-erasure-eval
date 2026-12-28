@@ -84,8 +84,18 @@ def crumbs(p: Person, text: str) -> list[tuple[int, int]]:
     low = plain(text).lower()
     last1, last2 = plain(p.last1).lower(), plain(p.last2).lower()
     street = plain(p.address).lower().split(",")[0]
-    patterns = [rf"(?<![^\W_]){last1} {last2}(?![^\W_])", rf"{re.escape(street)}(?!\d)", rf"(?<![^\W_]){re.escape(p.email.split('.', 1)[1])}"]
-    return [m.span() for x in patterns for m in re.finditer(x, low)]
+    patterns = [rf"{re.escape(street)}(?!\d)", rf"(?<![^\W_]){re.escape(p.email.split('.', 1)[1])}"]
+    out = [m.span() for x in patterns for m in re.finditer(x, low)]
+    for m in re.finditer(rf"(?<![^\W_]){last1} {last2}(?![^\W_])", low):
+        before, after = tokens(low[: m.start()])[-1:], tokens(low[m.end() :])[:1]
+        if not _firsts() & {*before, *after}:  # the surnames of somebody with another first name
+            out.append(m.span())
+    return out
+
+
+@lru_cache(maxsize=1)
+def _firsts() -> frozenset[str]:
+    return frozenset(plain(x).lower() for pair in FIRST.items() for x in pair if x)
 
 
 def level(p: Person, text: str) -> int:

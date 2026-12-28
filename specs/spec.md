@@ -2,7 +2,8 @@
 
 Written on 28 December 2026, before any way of erasing was tried on what the models wrote. Only the answer key and the code had been tried, on the messages. Reading
 the first digests I made the key looser: the model breaks names in ways I hadn't thought of. The searches stayed as they were. The question for the judge was
-rewritten after trying it on 24 notes of the 40 people that set it, and a judge made of code was added.
+rewritten after trying it on 24 notes of the 40 people that set it, and a judge made of code was added. The first run with those 40 people
+showed two mistakes of mine, and I corrected them: any customer named in the same note counted as a namesake, and the key took the name of another customer for theirs.
 
 ## The problem
 
