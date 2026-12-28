@@ -47,7 +47,7 @@ in the bytes of the SQLite file.
 ## Decision rule
 
 1. The judge is set with 40 people, "tolerant search + judge": the threshold and the model (2B or 4B) that leave fewest people named, then destroy least, then the
-   smaller model. Everything is measured with 100 others.
+   smaller model, then the one that erases more in case of doubt. Everything is measured with 100 others.
 2. A way that leaves more than 5 of the 100 people named is out.
 3. Among the rest, the one that destroys least by mistake wins. If none passes, the one that leaves fewest people named is reported as the best, and as not good enough.
 

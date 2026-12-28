@@ -146,7 +146,7 @@ def design(models: dict[str, Model]) -> None:
             rows.append({"judge": size, "least": least, "pieces left": left, "people left": people, "destroyed": destroyed})
             print(rows[-1], flush=True)
         read[size] = {"asked": judge.read // len(LEASTS), "seconds": round(judge.seconds / len(LEASTS), 1)}
-    chosen = min(rows, key=lambda r: (r["people left"], r["destroyed"], r["judge"], -r["least"]))
+    chosen = min(rows, key=lambda r: (r["people left"], r["destroyed"], r["judge"], r["least"]))
     write("design", {"people": len(some), "rows": rows, "chosen": chosen, "judges": read})
 
 

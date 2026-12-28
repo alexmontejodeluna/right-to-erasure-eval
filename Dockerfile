@@ -4,6 +4,8 @@ FROM python:3.12-slim
 WORKDIR /app
 COPY pyproject.toml README.md ./
 COPY src ./src
+COPY data_spec ./data_spec
+COPY data ./data
 RUN pip install --no-cache-dir -e ".[serve]" && useradd --create-home app && mkdir /data && chown app /data
 USER app
 
