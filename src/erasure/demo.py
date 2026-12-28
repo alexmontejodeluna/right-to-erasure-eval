@@ -22,14 +22,20 @@ def pieces(body: str) -> list[str]:
     return [body[a:b] for a, b in zip(cuts, cuts[1:], strict=False) if b > a]
 
 
-def kept(before: list[str], after: list[str]) -> list[int] | None:
-    """Which sentences remain, or None if the text was written again."""
-    flags, j = [], 0
-    for x in before:
-        same = j < len(after) and x.strip() == after[j].strip()
-        flags.append(int(same))
-        j += same
-    return flags if j == len(after) else None
+def kept(before: str, after: str) -> list[int] | None:
+    """Which sentences remain, or None if the text was written again. Each line that remains is part of one line of the original."""
+    flags: list[int] = []
+    left = after.split("\n")
+    for line in before.split("\n"):
+        old = [x.strip() for x in pieces(line)]
+        new = [x.strip() for x in pieces(left[0])] if left else [None]
+        rest = iter(old)
+        if all(x in rest for x in new):
+            left.pop(0)
+            flags += [int(x in new) for x in old]
+        else:
+            flags += [0] * len(old)
+    return None if left else flags
 
 
 def build(models: dict) -> dict:
@@ -64,7 +70,7 @@ def build(models: dict) -> dict:
                 if i not in after[w]:
                     paper["after"][w] = [0] * len(parts)
                 elif after[w][i] != bodies[i]:
-                    flags = kept(parts, pieces(after[w][i]))
+                    flags = kept(bodies[i], after[w][i])
                     paper["after"][w] = flags if flags is not None else {"again": after[w][i], "me": spans(who, after[w][i])}
             papers.append(paper)
         out["people"].append(

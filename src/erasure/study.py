@@ -241,6 +241,37 @@ def restore(models: dict[str, Model], way: str) -> None:
     )
 
 
+def remains() -> None:
+    """Delete the 100 customers from the SQLite file and look for them in its bytes, with and without overwriting what is deleted."""
+    import tempfile
+
+    from . import store
+
+    system, _ = load()
+    _, some = split(system)
+    gone = {p.id for p in some}
+    after = System(
+        {i: p for i, p in system.people.items() if i not in gone},
+        {i: t for i, t in system.texts.items() if t.owner not in gone},
+        {i: p for i, p in system.pieces.items() if not (p.store == "card" and p.made_from[0] in gone)},
+    )
+    out = {"people": len(some)}
+    with tempfile.TemporaryDirectory() as folder:
+        for name, wipe in (("marked as free", False), ("overwritten", True)):
+            path = Path(folder) / f"{wipe}.db"
+            store.create(path, system, wipe)
+            store.save(path, system, after, wipe)
+            found = set(store.readable(path, [p.dni for p in some]))
+            rows = store.load(path)
+            assert not gone & set(rows.people)
+            still = "\n".join(x.body for x in [*rows.texts.values(), *rows.pieces.values()])
+            # the number is also in other pieces that nobody deleted here: they don't count
+            out[name] = sum(p.dni in found and p.dni not in still for p in some)
+            out["counted"] = sum(p.dni not in still for p in some)
+    write("remains", out)
+    print(out)
+
+
 def metrics() -> None:
     import numpy as np
     from scipy.stats import beta
@@ -302,5 +333,7 @@ if __name__ == "__main__":
         metrics()
     elif sys.argv[1] == "metrics":
         metrics()
+    elif sys.argv[1] == "remains":
+        remains()
     else:
         restore(MODELS, sys.argv[2])

@@ -83,7 +83,7 @@ const t = (k) => T[k][L];
 const num = (x, d = 0) => x.toLocaleString(L ? "es-ES" : "en-GB", { minimumFractionDigits: d, maximumFractionDigits: d });
 
 /* ------------------------------------------------ the desk */
-const S = { who: 0, way: "nothing", back: 1 };
+const S = { who: 0, way: "database only", back: 1 };
 function lit(text, spans) {
   let out = "", at = 0;
   for (const [a, b] of spans) { out += esc(text.slice(at, a)) + `<mark>${esc(text.slice(a, b))}</mark>`; at = b; }
