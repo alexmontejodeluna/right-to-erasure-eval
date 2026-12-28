@@ -12,13 +12,13 @@ import re
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 
-from .derive import DIGEST, Piece
-from .names import exact, first_only, home, identifiers, level, spans, tolerant
+from .derive import CARD, DIGEST, Piece, facts
+from .names import exact, first_only, home, identifiers, level, name_spans, named, tolerant
 from .world import Person, Text
 
 SENTENCE = re.compile(r"(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÑ¿¡])")
 Judge = Callable[[Person, list[Person], str], bool]
-WAYS = ["database only", "exact search", "tolerant search", "tolerant search + judge", "lineage", "lineage + search"]
+WAYS = ["database only", "exact search", "tolerant search", "tolerant search + judge", "lineage", "lineage + search", "messages, then lineage"]
 
 
 @dataclass
@@ -90,36 +90,42 @@ def namesakes(system: System, who: Person, part: str) -> list[Person]:
     """The other customers that the same words of this part could name. None if it carries something that only `who` has."""
     if identifiers(who, part) or home(who, part):
         return []
-    mine = spans(who, part)
+    mine = name_spans(who, part)
     return [
         p
         for p in system.people.values()
-        if p.id != who.id and first_only(p, part) and tolerant(p, part) and any(a < d and c < b for a, b in mine for c, d in spans(p, part))
+        if p.id != who.id and first_only(p, part) and named(p, part) and any(a < d and c < b for a, b in mine for c, d in name_spans(p, part))
     ]
 
 
-def lineage(system: System, who: Person, remake: Callable[[str, str], str]) -> tuple[System, list[str]]:
+def lineage(system: System, who: Person, remake: Callable[[str, str], str], messages: System | None = None) -> tuple[System, list[str]]:
     """Make again, without them, every piece that came from their row or their messages.
 
     Their card goes. The index is rebuilt and the digests are written again from the other messages. An old answer of the assistant can't be made again: it goes
     if it points to them in any way, even by the first name alone, and stays if their message was only on the table.
+
+    `messages`: the system after looking for them in the messages of everybody. Then whatever came from a message that changed is made again too.
     """
-    gone = {who.id, *(t.id for t in system.texts.values() if t.owner == who.id)}
-    after = database(system, who)
-    touched = []
+    after = messages or database(system, who)
+    changed = {who.id, *(i for i, t in system.texts.items() if i not in after.texts or after.texts[i].body != t.body)}
+    pieces, touched = dict(system.pieces), []
     for piece in system.pieces.values():
-        if not gone & set(piece.made_from) or piece.store == "log" and not level(who, piece.body):
+        if not changed & set(piece.made_from) or piece.store == "log" and not level(who, piece.body):
             continue
         touched.append(piece.id)
-        rest = [s for s in piece.made_from if s not in gone and s in after.texts]
-        if piece.store in ("card", "log") or not rest:
-            after.pieces.pop(piece.id)
-        elif piece.store == "index":
-            after.pieces[piece.id] = replace(piece, made_from=rest, body="\n".join(f"Día {after.texts[s].day}. {after.texts[s].body}" for s in rest))
+        rest = [s for s in piece.made_from if s in after.texts or s in after.people]
+        texts = [after.texts[s] for s in rest if s in after.texts]
+        if piece.store == "log" or not rest or piece.store == "card" and who.id in piece.made_from:
+            pieces.pop(piece.id)
+            continue
+        if piece.store == "index":
+            body = "\n".join(f"Día {t.day}. {t.body}" for t in texts)
+        elif piece.store == "card":
+            body = remake(CARD, facts(after.people[rest[0]], texts))
         else:
-            body = remake(DIGEST, "Mensajes:\n" + "\n".join("- " + after.texts[s].body for s in rest))
-            after.pieces[piece.id] = replace(piece, made_from=rest, body=body)
-    return after, touched
+            body = remake(DIGEST, "Mensajes:\n" + "\n".join("- " + t.body for t in texts))
+        pieces[piece.id] = replace(piece, made_from=rest, body=body)
+    return System(after.people, after.texts, pieces), touched
 
 
 def erase(system: System, who: Person, way: str, judge: Judge, remake: Callable[[str, str], str]) -> Result:
@@ -144,8 +150,11 @@ def erase(system: System, who: Person, way: str, judge: Judge, remake: Callable[
     if way in ("exact search", "tolerant search", "tolerant search + judge"):
         after, touched = cut(database(system, who), finds(exact if way == "exact search" else tolerant, way.endswith("judge")))
         return Result(after, asked, touched=touched)
-    after, touched = lineage(system, who, remake)
-    remade = sum(system.pieces[i].store == "digest" and i in after.pieces for i in touched)
+    messages = None
+    if way == "messages, then lineage":
+        messages = cut(replace(database(system, who), pieces={}), finds(tolerant, ask=True))[0]
+    after, touched = lineage(system, who, remake, messages)
+    remade = sum(system.pieces[i].store in ("digest", "card") and i in after.pieces for i in touched)
     if way == "lineage":
         return Result(after, remade=remade, touched=touched)
     after, more = cut(after, finds(tolerant, ask=True), origin=True)

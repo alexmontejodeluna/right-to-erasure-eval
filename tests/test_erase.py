@@ -1,7 +1,9 @@
+from dataclasses import replace
+
 import pytest
 
 from erasure.derive import Piece
-from erasure.erase import WAYS, System, erase
+from erasure.erase import WAYS, System, erase, namesakes
 from erasure.key import Key
 from erasure.world import Person, Text
 
@@ -92,3 +94,37 @@ def test_whoever_wrote_it_explains_the_name():
     assert "robaron" in after.texts["T2"].body and "robaron" not in after.pieces["I1"].body
     after = erase(system(), ANA, "lineage + search", judge, lambda a, b: "Resumen nuevo.").system
     assert "robaron" in after.pieces["I1"].body and asked and all("su pareja" in x for x in asked)
+
+
+def test_what_came_from_a_redacted_message_is_made_again():
+    """Rafael's card came from his message, and his message named her."""
+    before = system()
+    before.pieces["F3"] = Piece("F3", "card", "Rafael espera al técnico y su pareja también tiene un problema.", ["C3", "T3"])
+    asked = []
+
+    def remake(prompt, text):
+        asked.append(text)
+        return "Escrito de nuevo."
+
+    judge = lambda who, others, part: "su pareja" in part  # noqa: E731
+    after = erase(before, ANA, "messages, then lineage", judge, remake).system
+    assert after.pieces["F3"].body == "Escrito de nuevo." and not any("su pareja" in x or "Tere " in x for x in asked)
+    assert "F1" not in after.pieces and "su pareja" not in after.texts["T3"].body
+    assert erase(before, ANA, "lineage + search", judge, remake).system.pieces["F3"].body == before.pieces["F3"].body
+
+
+def test_sharing_a_home_does_not_make_a_namesake():
+    here = replace(LUIS, address=ANA.address)
+    s = System({"C1": ANA, "C3": here}, {}, {})
+    assert namesakes(s, ANA, "Rafael Castro, de Calle Hormiga 1, dice que su pareja, Teresa Muñoz, llama.") == []
+
+
+def test_the_key_knows_whose_message_each_line_is():
+    line = Piece("I2", "index", "Día 3. Correo recibido. Escribe Rafael Castro Sanz: espera al técnico.", ["T1", "T3"])
+    assert KEY.about(line) == {"C3"}
+
+
+def test_the_first_name_alone_in_a_card_is_its_customer():
+    texts = [Text("T4", "C2", "chat", 4, "x", {"C2": "name", "C1": "third party"}, {"C2": "por 40 euros", "C1": "en el gimnasio"})]
+    card = Piece("F2", "card", "Teresa ha llamado hoy.", ["C2", "T4"])
+    assert Key([ANA, TWIN], texts).about(card) == {"C2"}

@@ -61,3 +61,21 @@ in the bytes of the SQLite file.
 After measuring I read what the chosen way left, and a sample of the pieces in which the key finds nobody, to see if the key misses something.
 
 This measures a technique. It doesn't say when the law requires erasure, nor which exceptions apply: that belongs to the data protection officer.
+
+## Second round
+
+Written on 28 December 2026, after measuring the first 100 people and before measuring anybody of the second hundred. The first round is in `results/first`, and its code
+is the commit `4b44f01`.
+
+By the rule, "lineage + search" won: 5 of the 100 people were still named, just at the limit. I read the six pieces it had left.
+
+- **Two were real, with the same cause.** Somebody else's message named the person. The search took the sentence out of the message, but not out of the card and the digest
+  that the model had written from it, where the name was broken or shared an address with another customer.
+- **One can't be known:** the question of an employee about a name that two customers have.
+- **Three were mistakes of the key.** It gave this person the first name of another customer.
+
+So there is a seventh way, **messages, then lineage**: look for the person in everybody's messages first, and then make again whatever came from any message that changed. And
+three corrections: a home in common no longer counts as the same name, the key knows whose message each line of the index is, and in a card the first name alone is its customer's.
+
+The judge is set again with the same 40 people. The seven ways are measured with 100 people that weren't in the first round, with the same decision rule. The 30 people erased in a row
+use the way that wins.

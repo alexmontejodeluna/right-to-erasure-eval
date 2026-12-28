@@ -70,6 +70,7 @@ def _surname(word: str) -> bool:
     return any(near(plain(x).lower(), word) for x in LAST)
 
 
+@lru_cache(maxsize=1_000_000)
 def tolerant(p: Person, text: str) -> bool:
     return identifiers(p, text) or home(p, text) or named(p, text)
 
@@ -111,31 +112,40 @@ def level(p: Person, text: str) -> int:
     return 1 if first_only(p, text) else 0
 
 
+def name_spans(p: Person, text: str) -> list[tuple[int, int]]:
+    """Where their name is: the first name next to a surname or, if nowhere, alone."""
+    low = plain(text).lower()
+    if len(low) != len(text):
+        return []
+    full = named(p, text)
+    firsts = {plain(p.first).lower(), *([plain(FIRST[p.first]).lower()] if FIRST[p.first] else [])}
+    lasts = [plain(p.last1).lower(), plain(p.last2).lower()]
+    words, out = [(m.group(), *m.span()) for m in re.finditer(r"[^\W_]+", low)], []
+    for i, (w, a, b) in enumerate(words):
+        if not any(near(f, w) if full else f == w for f in firsts):
+            continue
+        start, end = a, b
+        for v, _, e in words[i + 1 : i + 3]:
+            if not any(near(x, v) for x in lasts):
+                break
+            end = e
+        if i > 1 and near(lasts[0], words[i - 2][0]) and near(lasts[1], words[i - 1][0]):
+            start = words[i - 2][1]
+        if not full or end > b or start < a:
+            out.append((start, end))
+    return out
+
+
 def spans(p: Person, text: str) -> list[tuple[int, int]]:
-    """Where the text points to this person."""
+    """Everything in the text that points to this person."""
     low = plain(text).lower()
     if len(low) != len(text):
         return []
     phone = r"[ .-]?".join(p.phone.replace(" ", ""))
     out = [m.span() for x in (phone, *(re.escape(plain(y).lower()) for y in (p.dni, p.contract, p.email, p.address))) for m in re.finditer(x, low)]
     out += crumbs(p, text)
-    full = named(p, text)
-    if not out or full:
-        firsts = {plain(p.first).lower(), *([plain(FIRST[p.first]).lower()] if FIRST[p.first] else [])}
-        lasts = [plain(p.last1).lower(), plain(p.last2).lower()]
-        words = [(m.group(), *m.span()) for m in re.finditer(r"[^\W_]+", low)]
-        for i, (w, a, b) in enumerate(words):
-            if not any(near(f, w) if full else f == w for f in firsts):
-                continue
-            start, end = a, b
-            for v, _, e in words[i + 1 : i + 3]:
-                if not any(near(x, v) for x in lasts):
-                    break
-                end = e
-            if i > 1 and near(lasts[0], words[i - 2][0]) and near(lasts[1], words[i - 1][0]):
-                start = words[i - 2][1]
-            if not full or end > b or start < a:
-                out.append((start, end))
+    if not out or named(p, text):
+        out += name_spans(p, text)
     joined: list[tuple[int, int]] = []
     for a, b in sorted(set(out)):
         if joined and a <= joined[-1][1]:

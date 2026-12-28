@@ -47,12 +47,14 @@ def chunks(texts: list[Text], size: int = 3) -> list[Piece]:
     return out
 
 
+def facts(p: Person, own: list[Text]) -> str:
+    data = f"Datos: {p.name}, DNI {p.dni}, teléfono {p.phone}, correo {p.email}, vive en {p.address}, {p.town}. Contrato {p.contract}."
+    return data + "\nMensajes:\n" + "\n".join("- " + t.body for t in own)
+
+
 def card(p: Person, texts: list[Text], model: Model) -> Piece:
     own = [t for t in texts if t.owner == p.id]
-    data = f"Datos: {p.name}, DNI {p.dni}, teléfono {p.phone}, correo {p.email}, vive en {p.address}, {p.town}. Contrato {p.contract}."
-    return Piece(
-        f"F{p.id[1:]}", "card", model.ask(CARD, data + "\nMensajes:\n" + "\n".join("- " + t.body for t in own), 160)["answer"], [p.id, *(t.id for t in own)]
-    )
+    return Piece(f"F{p.id[1:]}", "card", model.ask(CARD, facts(p, own), 160)["answer"], [p.id, *(t.id for t in own)])
 
 
 def digests(texts: list[Text], model: Model, size: int = 8) -> list[Piece]:

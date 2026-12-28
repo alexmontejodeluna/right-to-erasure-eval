@@ -1,4 +1,7 @@
-"""Measure what each way of erasing leaves and what it breaks. `design` sets the judge with 40 people; `test` measures with 100 others."""
+"""Measure what each way of erasing leaves and what it breaks. `design` sets the judge with 40 people; `test` measures with 100 others.
+
+The 100 people of the first round (results/first) were used to improve the code, so they aren't measured again: these are the next 100.
+"""
 
 from __future__ import annotations
 
@@ -34,7 +37,7 @@ def load() -> tuple[System, Key]:
 def split(system: System) -> tuple[list[Person], list[Person]]:
     everyone = sorted(system.people.values(), key=lambda p: p.id)
     random.Random(SEED + 2).shuffle(everyone)
-    return everyone[:DESIGN], everyone[DESIGN : DESIGN + TEST]
+    return everyone[:DESIGN], everyone[DESIGN + TEST : DESIGN + 2 * TEST]
 
 
 class Ruler:
@@ -54,13 +57,12 @@ class Ruler:
     def left(self, who: Person, after: System) -> dict[str, list[str]]:
         """The pieces that still name them, and the ones that tell their story without the name."""
         out: dict[str, list[str]] = {"named": [], "story": []}
-        for t in after.texts.values():
-            if who.id in t.about:
-                now, detail = t.body, t.details[who.id]
-                if level(who, now) and (level(who, now) > 1 or told(detail, now)):
-                    out["named"].append(t.id)
-                elif told(detail, now):
-                    out["story"].append(t.id)
+        for i, now in after.texts.items():
+            t = self.system.texts[i]
+            if who.id in self.key.written(t, now.body):
+                out["named"].append(i)
+            elif who.id in t.about and told(t.details[who.id], now.body):
+                out["story"].append(i)
         for i, behind in self.behind.items():
             if who.id not in behind or (piece := self._now(i, after)) is None:
                 continue
@@ -77,13 +79,8 @@ class Ruler:
         for i, t in self.system.texts.items():
             if t.owner == who.id or i in after.texts and after.texts[i].body == t.body:
                 continue
-            for other in t.about:
-                if (
-                    other != who.id
-                    and level(self.system.people[other], t.body)
-                    and (i not in after.texts or not level(self.system.people[other], after.texts[i].body))
-                ):
-                    out.append((i, other))
+            still = self.key.written(t, after.texts[i].body) if i in after.texts else set()
+            out += [(i, other) for other in t.about if other not in still and other != who.id]
         for i, people in self.named.items():
             now = self._now(i, after)
             if now is not None and now.body == self.system.pieces[i].body:

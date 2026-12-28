@@ -2,7 +2,8 @@
 
 A person appears in a piece if it was made from something about them AND the text still points to them, even by the surnames alone or the street. The
 searches don't know the sources, so they can't afford to be that loose. When the same words could be two customers, they belong to the one that the sentence
-describes better: whose problem it tells, or who is named more precisely. A tie counts for both.
+describes better: whose problem it tells, who is named more precisely, or whose card it is. A tie counts for both. In the messages and in the index, which
+is made of them, nothing has to be guessed: the code that wrote them knows which sentence is about whom.
 """
 
 from __future__ import annotations
@@ -47,16 +48,30 @@ class Key:
                     out.setdefault(who, []).append(detail)
         return out
 
+    def written(self, t: Text, body: str) -> set[str]:
+        """Who is still named in what remains of a message."""
+        left = [x for x in SENTENCE.split(t.body) if x in body]
+        return {i for i, way in t.about.items() if any(level(self.people[i], x) for x in left if x.startswith("Dice que") == (way == "third party"))}
+
     def about(self, piece: Piece) -> set[str]:
+        if piece.store == "index":
+            found: set[str] = set()
+            for line in piece.body.split("\n"):
+                day, _, rest = line.partition(". ")
+                for t in (self.texts[i] for i in piece.made_from):
+                    if day == f"Día {t.day}" and set(SENTENCE.split(rest)) <= set(SENTENCE.split(t.body)):
+                        found |= self.written(t, rest)
+            return found
         behind = self.sources(piece)
-        found: set[str] = set()
+        found = set()
         for part in SENTENCE.split(piece.body):
             levels = {i: n for i in behind if (n := level(self.people[i], part))}
             if not levels:
                 continue
             rivals = levels | {j: n for j in self._called(part) - set(levels) if (n := level(self.people[j], part)) > 1}
             where = {i: spans(self.people[i], part) for i in rivals}
-            score = {i: (n if n == 4 else 0, any(told(d, part) for d in behind.get(i, [])), n) for i, n in rivals.items()}
+            card = piece.made_from[0] if piece.store == "card" else ""
+            score = {i: (n if n == 4 else 0, any(told(d, part) for d in behind.get(i, [])), n, i == card) for i, n in rivals.items()}
             for i in levels:
                 same = [j for j in rivals if j != i and any(a < d and c < b for a, b in where[i] for c, d in where[j])]
                 if all(score[i] >= score[j] for j in same):
