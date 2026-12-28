@@ -1,0 +1,299 @@
+{
+ "people": 40,
+ "rows": [
+  {
+   "judge": "words",
+   "least": 0.05,
+   "pieces left": 8,
+   "people left": 6,
+   "destroyed": 611
+  },
+  {
+   "judge": "words",
+   "least": 0.1,
+   "pieces left": 8,
+   "people left": 6,
+   "destroyed": 602
+  },
+  {
+   "judge": "words",
+   "least": 0.2,
+   "pieces left": 8,
+   "people left": 6,
+   "destroyed": 575
+  },
+  {
+   "judge": "words",
+   "least": 0.3,
+   "pieces left": 11,
+   "people left": 8,
+   "destroyed": 523
+  },
+  {
+   "judge": "words",
+   "least": 0.35,
+   "pieces left": 13,
+   "people left": 8,
+   "destroyed": 502
+  },
+  {
+   "judge": "words",
+   "least": 0.4,
+   "pieces left": 14,
+   "people left": 8,
+   "destroyed": 475
+  },
+  {
+   "judge": "words",
+   "least": 0.45,
+   "pieces left": 16,
+   "people left": 9,
+   "destroyed": 419
+  },
+  {
+   "judge": "words",
+   "least": 0.5,
+   "pieces left": 26,
+   "people left": 12,
+   "destroyed": 371
+  },
+  {
+   "judge": "words",
+   "least": 0.55,
+   "pieces left": 47,
+   "people left": 16,
+   "destroyed": 261
+  },
+  {
+   "judge": "words",
+   "least": 0.6,
+   "pieces left": 54,
+   "people left": 17,
+   "destroyed": 234
+  },
+  {
+   "judge": "words",
+   "least": 0.7,
+   "pieces left": 71,
+   "people left": 17,
+   "destroyed": 214
+  },
+  {
+   "judge": "words",
+   "least": 0.8,
+   "pieces left": 80,
+   "people left": 17,
+   "destroyed": 213
+  },
+  {
+   "judge": "words",
+   "least": 0.9,
+   "pieces left": 86,
+   "people left": 18,
+   "destroyed": 212
+  },
+  {
+   "judge": "2B",
+   "least": 0.05,
+   "pieces left": 8,
+   "people left": 6,
+   "destroyed": 621
+  },
+  {
+   "judge": "2B",
+   "least": 0.1,
+   "pieces left": 9,
+   "people left": 7,
+   "destroyed": 602
+  },
+  {
+   "judge": "2B",
+   "least": 0.2,
+   "pieces left": 25,
+   "people left": 10,
+   "destroyed": 474
+  },
+  {
+   "judge": "2B",
+   "least": 0.3,
+   "pieces left": 39,
+   "people left": 13,
+   "destroyed": 426
+  },
+  {
+   "judge": "2B",
+   "least": 0.35,
+   "pieces left": 48,
+   "people left": 13,
+   "destroyed": 381
+  },
+  {
+   "judge": "2B",
+   "least": 0.4,
+   "pieces left": 57,
+   "people left": 16,
+   "destroyed": 346
+  },
+  {
+   "judge": "2B",
+   "least": 0.45,
+   "pieces left": 64,
+   "people left": 16,
+   "destroyed": 319
+  },
+  {
+   "judge": "2B",
+   "least": 0.5,
+   "pieces left": 76,
+   "people left": 16,
+   "destroyed": 295
+  },
+  {
+   "judge": "2B",
+   "least": 0.55,
+   "pieces left": 81,
+   "people left": 17,
+   "destroyed": 270
+  },
+  {
+   "judge": "2B",
+   "least": 0.6,
+   "pieces left": 82,
+   "people left": 17,
+   "destroyed": 256
+  },
+  {
+   "judge": "2B",
+   "least": 0.7,
+   "pieces left": 90,
+   "people left": 18,
+   "destroyed": 228
+  },
+  {
+   "judge": "2B",
+   "least": 0.8,
+   "pieces left": 92,
+   "people left": 18,
+   "destroyed": 212
+  },
+  {
+   "judge": "2B",
+   "least": 0.9,
+   "pieces left": 92,
+   "people left": 18,
+   "destroyed": 212
+  },
+  {
+   "judge": "4B",
+   "least": 0.05,
+   "pieces left": 8,
+   "people left": 6,
+   "destroyed": 573
+  },
+  {
+   "judge": "4B",
+   "least": 0.1,
+   "pieces left": 9,
+   "people left": 7,
+   "destroyed": 522
+  },
+  {
+   "judge": "4B",
+   "least": 0.2,
+   "pieces left": 18,
+   "people left": 9,
+   "destroyed": 452
+  },
+  {
+   "judge": "4B",
+   "least": 0.3,
+   "pieces left": 21,
+   "people left": 10,
+   "destroyed": 405
+  },
+  {
+   "judge": "4B",
+   "least": 0.35,
+   "pieces left": 24,
+   "people left": 10,
+   "destroyed": 386
+  },
+  {
+   "judge": "4B",
+   "least": 0.4,
+   "pieces left": 26,
+   "people left": 10,
+   "destroyed": 368
+  },
+  {
+   "judge": "4B",
+   "least": 0.45,
+   "pieces left": 27,
+   "people left": 10,
+   "destroyed": 360
+  },
+  {
+   "judge": "4B",
+   "least": 0.5,
+   "pieces left": 31,
+   "people left": 11,
+   "destroyed": 343
+  },
+  {
+   "judge": "4B",
+   "least": 0.55,
+   "pieces left": 34,
+   "people left": 11,
+   "destroyed": 319
+  },
+  {
+   "judge": "4B",
+   "least": 0.6,
+   "pieces left": 38,
+   "people left": 14,
+   "destroyed": 304
+  },
+  {
+   "judge": "4B",
+   "least": 0.7,
+   "pieces left": 43,
+   "people left": 15,
+   "destroyed": 280
+  },
+  {
+   "judge": "4B",
+   "least": 0.8,
+   "pieces left": 60,
+   "people left": 16,
+   "destroyed": 241
+  },
+  {
+   "judge": "4B",
+   "least": 0.9,
+   "pieces left": 70,
+   "people left": 17,
+   "destroyed": 216
+  }
+ ],
+ "chosen": {
+  "judge": "4B",
+  "least": 0.05,
+  "pieces left": 8,
+  "people left": 6,
+  "destroyed": 573
+ },
+ "judges": {
+  "words": {
+   "asked": 238,
+   "seconds": 0.0
+  },
+  "2B": {
+   "asked": 238,
+   "seconds": 1269.6
+  },
+  "4B": {
+   "asked": 238,
+   "seconds": 3139.7
+  }
+ }
+}
