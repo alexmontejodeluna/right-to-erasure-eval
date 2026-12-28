@@ -60,14 +60,15 @@ const T = {
   still: [(n) => n === 0 ? "No paper names them." : n === 1 ? "One paper still names them." : `${n} papers still name them.`, (n) => n === 0 ? "Ningún papel nombra a esta persona." : n === 1 ? "Un papel todavía nombra a esta persona." : `${n} papeles todavía nombran a esta persona.`],
   now: [(n) => `${n} papers name them.`, (n) => `${n} papeles nombran a esta persona.`],
   lost: [(n) => n === 1 ? "Another customer lost something by mistake." : `By mistake, ${n} mentions of other customers were lost.`, (n) => n === 1 ? "Por error se perdió algo de otro cliente." : `Por error se perdieron ${n} menciones de otros clientes.`],
+  rewritten: [(n) => n === 1 ? "A text written again no longer names another customer." : `The texts written again no longer name ${n} other customers.`, (n) => n === 1 ? "Un texto escrito de nuevo ya no nombra a otro cliente." : `Los textos escritos de nuevo ya no nombran a otros ${n} clientes.`],
   ask: [(p) => `The assistant is asked “What do we know about ${p.name}?” It says:`, (p) => `Al asistente le preguntan «¿Qué sabemos de ${p.name}?». Contesta:`],
   k1: ["names this person", "nombra a esta persona"], k2: ["deleted", "borrado"], k3: ["about somebody else, lost by mistake", "de otra persona, perdido por error"],
   again: ["Written again without them", "Escrito de nuevo sin esa persona"],
   stores: { message: ["Messages", "Mensajes"], index: ["Search index of the assistant", "Índice del buscador del asistente"], card: ["Customer cards written by the model", "Fichas de cliente escritas por el modelo"], digest: ["Summaries written by the model", "Resúmenes escritos por el modelo"], log: ["Old answers of the assistant", "Respuestas antiguas del asistente"] },
   naming: [(a, b) => `${a} of ${b} name them`, (a, b) => `${a} de ${b} nombran a esta persona`],
   h100: ["The same with 100 customers", "Lo mismo con 100 clientes"],
-  p100: ["Each one was deleted from the complete system, in the six ways.", "Borré a cada uno del sistema completo, de las seis formas."],
-  c1: ["People still named somewhere", "Personas que siguen nombradas en algún sitio"], c2: ["People whose story the assistant still tells", "Personas de las que el asistente todavía cuenta algo"], c3: ["Mentions of other customers lost by mistake, per request", "Menciones de otros clientes perdidas por error, por petición"],
+  p100: ["Each one was deleted from the complete system, in the seven ways.", "Borré a cada uno del sistema completo, de las siete formas."],
+  c1: ["People still named somewhere", "Personas que siguen nombradas en algún sitio"], c2: ["People whose story the assistant still tells", "Personas de las que el asistente todavía cuenta algo"], c3: ["Mentions of other customers that are lost, per request", "Menciones de otros clientes que se pierden, por petición"],
   hback: ["Then somebody restores the backup", "Y entonces alguien restaura la copia de seguridad"],
   pback: [(r) => `${r.people} customers were deleted one after another. Then the copy of the day before came back.`, (r) => `Borré a ${r.people} clientes, uno detrás de otro. Después volvió la copia del día anterior.`],
   backs: [["After deleting", "Backup restored", "Deletions repeated from the register"], ["Después de borrar", "Copia restaurada", "Borrados repetidos con el registro"]],
@@ -106,7 +107,7 @@ function desk() {
   $("ofwho").textContent = `${t("of")} ${p.id}`;
   $("ways").innerHTML = Object.keys(T.ways).map((k) => `<label><input type="radio" name="way" value="${k}"${k === S.way ? " checked" : ""}><span><b>${T.ways[k][L][0]}</b><small>${T.ways[k][L][1]}</small></span></label>`).join("");
   $("count").textContent = (S.way === "nothing" ? t("now") : t("still"))(w.named.length);
-  $("lost").innerHTML = w.lost ? `<span class="red">${t("lost")(w.lost)}</span>` : "";
+  $("lost").innerHTML = (w.lost ? `<span class="red">${t("lost")(w.lost)}</span> ` : "") + (w.again ? t("rewritten")(w.again) : "");
   $("ask").textContent = t("ask")(p);
   $("answer").textContent = w.answer;
   $("answer").className = w.told ? "tells" : "";

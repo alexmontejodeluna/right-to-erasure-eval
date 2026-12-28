@@ -9,7 +9,8 @@ from pathlib import Path
 from fastapi import Depends, FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field
 
-from .desk import Desk, Unknown
+from .desk import Desk, Undecided, Unknown
+from .llm import Model
 from .register import Register
 
 
@@ -44,6 +45,8 @@ def create(desk: Desk, token: str) -> FastAPI:
             return desk.erase(request.customer, request.decided)
         except Unknown:
             raise HTTPException(404, "there is no such customer") from None
+        except Undecided as doubt:
+            raise HTTPException(409, {"decide first": doubt.notes}) from None
 
     @app.post("/backups/restored", dependencies=[Depends(allowed)])
     def restored() -> list[dict]:
@@ -57,5 +60,7 @@ def create(desk: Desk, token: str) -> FastAPI:
 
 
 def from_environment() -> FastAPI:
+    """ERASURE_KEY and ERASURE_TOKEN are needed. ERASURE_MODEL, the address of an OpenAI-style server such as llama-server, is optional."""
     register = Register(os.environ["ERASURE_KEY"].encode(), Path(os.environ.get("ERASURE_REGISTER", "register.jsonl")))
-    return create(Desk(Path(os.environ.get("ERASURE_DATABASE", "company.db")), register), os.environ["ERASURE_TOKEN"])
+    model = Model(os.environ["ERASURE_MODEL"], "local") if os.environ.get("ERASURE_MODEL") else None
+    return create(Desk(Path(os.environ.get("ERASURE_DATABASE", "company.db")), register, model), os.environ["ERASURE_TOKEN"])

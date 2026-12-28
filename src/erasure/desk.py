@@ -2,52 +2,71 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 
-from .erase import Result, System, erase, namesakes, parts
-from .names import level, tolerant
+from .erase import SENTENCE, Result, System, erase, namesakes
+from .judge import Judge
+from .llm import Model
+from .names import identifiers, level, name_spans, tolerant
 from .register import Register
 from .store import load, save
 
-WAY = "lineage + search"
+WAY = "messages, then lineage"  # the README says why
 
 
 class Unknown(LookupError):
     pass
 
 
-class Desk:
-    """Without a model nothing is guessed: the doubtful notes wait for a person, and the digests lose the sentences instead of being written again."""
+class Undecided(Exception):
+    """There are notes that could be about a namesake. Nothing was erased."""
 
-    def __init__(self, database: Path, register: Register, judge=None, remake=None):
-        self.database, self.register, self.judge, self.remake = database, register, judge, remake
+    def __init__(self, notes: list[dict]):
+        super().__init__(f"{len(notes)} notes need a decision")
+        self.notes = notes
+
+
+class Desk:
+    """With a model, it decides about the namesakes and writes the digests and cards again. Without one nothing is guessed: the doubtful notes wait for a
+    person, and the digests and cards only lose the sentences that could be theirs."""
+
+    def __init__(self, database: Path, register: Register, model: Model | None = None, least: float = 0.05):
+        self.database, self.register, self.model, self.least = database, register, model, least
 
     def _erase(self, system: System, customer: str, decided: dict[str, bool]) -> tuple[System, Result, list[dict]]:
         if customer not in system.people:
             raise Unknown(customer)
-        who, waiting = system.people[customer], []
+        who, waiting = system.people[customer], {}
+        model = Judge(self.model, system, self.least) if self.model else None
 
         def judge(p, others, part):
-            if part in decided:
+            if decided.get(part) is not None:
                 return decided[part]
-            if self.judge:
-                return self.judge(p, others, part)
-            waiting.append({"note": part, "could be": [o.id for o in others]})
+            if model:
+                return model(p, others, part)
+            waiting[part] = {"note": part, "could be": [o.id for o in others]}
             return False
 
-        start = system
-        if not self.remake:  # the digests made from their messages: out with every sentence that could be theirs
-            start = System(system.people, system.texts, dict(system.pieces))
-        result = erase(start, who, WAY, judge, self.remake or (lambda a, b: ""))
-        if not self.remake:
+        def remake(prompt, text):
+            return self.model.ask(prompt, text, 180)["answer"] if self.model else ""
+
+        result = erase(system, who, WAY, judge, remake)
+        if not self.model:
+            shared = any(p.address == who.address for p in result.system.people.values())  # then the address alone doesn't point to them
+
+            def theirs(sentence: str) -> bool:
+                return identifiers(who, sentence) or bool(name_spans(who, sentence)) or not shared and level(who, sentence) > 0
+
             for i in result.touched:
                 piece = system.pieces[i]
-                if piece.store == "digest" and i in result.system.pieces:
-                    result.system.pieces[i].body = " ".join(s for s in parts(piece) if not level(who, s))
-                    if not result.system.pieces[i].body:
+                if piece.store in ("digest", "card") and i in result.system.pieces:
+                    body = " ".join(s for s in SENTENCE.split(piece.body) if not theirs(s))
+                    if body:
+                        result.system.pieces[i] = replace(result.system.pieces[i], body=body)
+                    else:
                         result.system.pieces.pop(i)
-        seen: set[str] = set()
-        return system, result, [w for w in waiting if not (w["note"] in seen or seen.add(w["note"]))]
+        return system, result, list(waiting.values())
 
     def preview(self, customer: str) -> dict:
         before, result, waiting = self._erase(load(self.database), customer, {})
@@ -61,14 +80,23 @@ class Desk:
         }
 
     def erase(self, customer: str, decided: dict[str, bool] | None = None) -> dict:
-        """`decided`: for each doubtful note of the preview, whether it is about this customer."""
+        """`decided`: for each doubtful note of the preview, whether it is about this customer. Without all of them it erases nothing: once the customer is
+        gone, nobody could tell the notes apart."""
         before, result, waiting = self._erase(load(self.database), customer, decided or {})
+        if waiting:
+            raise Undecided(waiting)
         who, after = before.people[customer], result.system
         save(self.database, before, after)
         now = load(self.database)
         found = sum(tolerant(who, x.body) and not namesakes(before, who, x.body) for x in [*now.texts.values(), *now.pieces.values()])
-        return self.register.add(who, WAY, before, after, found, len(waiting)) | {"waiting for a person": waiting}
+        return self.register.add(who, WAY, before, after, found)
 
     def restored(self) -> list[dict]:
-        """After bringing back a backup: erase again everybody who had asked for it."""
-        return [self.erase(p.id) for p in self.register.returned(load(self.database))]
+        """After bringing back a backup: erase again everybody who had asked for it. The ones with doubtful notes wait, with their notes."""
+        out = []
+        for p in self.register.returned(load(self.database)):
+            try:
+                out.append(self.erase(p.id))
+            except Undecided as doubt:
+                out.append({"waiting": p.id, "notes": doubt.notes})
+        return out

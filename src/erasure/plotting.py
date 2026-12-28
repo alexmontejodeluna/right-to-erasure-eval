@@ -14,9 +14,9 @@ NAMES = {
     "exact search": "+ exact search",
     "tolerant search": "+ search that forgives slips",
     "tolerant search + judge": "+ a model for the doubts",
-    "lineage": "Origin of each piece",
-    "lineage + search": "Origin, then search",
-    "messages, then lineage": "Search messages, then origin",
+    "lineage": "Lineage",
+    "lineage + search": "Lineage, then search",
+    "messages, then lineage": "Search messages, then lineage",
 }
 TITLES = [
     ("people", "People still named", "of 100"),

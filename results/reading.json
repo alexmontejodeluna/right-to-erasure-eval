@@ -3,13 +3,59 @@
  "first round": {
   "way": "lineage + search",
   "pieces left": 6,
-  "theirs": ["D070", "F0391"],
-  "can't be known": ["L0215"],
-  "somebody else's": ["I0065", "I0164", "F0399"]
+  "theirs": [
+   "D070",
+   "F0391"
+  ],
+  "can't be known": [
+   "L0215"
+  ],
+  "somebody else's": [
+   "I0065",
+   "I0164",
+   "F0399"
+  ]
  },
  "key finds nobody": {
   "pieces": 50,
   "names missed": 0,
-  "problem told in other words, without a name": ["D157", "D166", "D105", "D165", "D051", "L0184"]
+  "problem told in other words, without a name": [
+   "D157",
+   "D166",
+   "D105",
+   "D165",
+   "D051",
+   "L0184"
+  ]
+ },
+ "second round": {
+  "origin, then search": {
+   "pieces left": 3,
+   "theirs": [
+    "L0023"
+   ],
+   "can't be known": [
+    "L0094"
+   ],
+   "somebody else's": [
+    "L0166"
+   ]
+  },
+  "search messages, then origin": {
+   "problem told without the name": {
+    "old answers that gave it to another customer": [
+     "L0193",
+     "L0079",
+     "L0265",
+     "L0199",
+     "L0235"
+    ],
+    "people": 3,
+    "another customer has the same problem": [
+     "T00388",
+     "T01121"
+    ]
+   }
+  }
  }
 }

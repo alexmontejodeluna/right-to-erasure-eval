@@ -24,9 +24,11 @@ def test_nothing_works_without_the_token(client, path):
 
 
 def test_preview_erase_and_check(client):
-    assert client.post("/erasures/preview", json={"customer": "C1"}, headers=WITH).json()["messages removed"] == 1
-    row = client.post("/erasures", json={"customer": "C1"}, headers=WITH).json()
-    row.pop("waiting for a person")
+    seen = client.post("/erasures/preview", json={"customer": "C1"}, headers=WITH).json()
+    assert seen["messages removed"] == 1
+    assert client.post("/erasures", json={"customer": "C1"}, headers=WITH).status_code == 409
+    decided = {n["note"]: True for n in seen["waiting for a person"]}
+    row = client.post("/erasures", json={"customer": "C1", "decided": decided}, headers=WITH).json()
     assert client.post("/certificates/check", json=row, headers=WITH).json() == {"valid": True}
     assert client.post("/certificates/check", json={**row, "way": "x"}, headers=WITH).json() == {"valid": False}
     assert client.post("/erasures", json={"customer": "C1"}, headers=WITH).status_code == 404

@@ -1,5 +1,12 @@
 {
  "people": 100,
+ "last way against the one before": {
+  "lost": 0.46,
+  "ci": [
+   0.0,
+   0.95
+  ]
+ },
  "with namesakes": 25,
  "ways": {
   "nothing": {
@@ -28,6 +35,7 @@
     0.0,
     0.0
    ],
+   "destroyed outside digests": 0.0,
    "destroyed by store": {},
    "judged": 0.0,
    "remade": 0.0,
@@ -60,6 +68,7 @@
     0.0,
     0.0
    ],
+   "destroyed outside digests": 0.0,
    "destroyed by store": {},
    "judged": 0.0,
    "remade": 0.0,
@@ -92,6 +101,7 @@
     4.51,
     7.75
    ],
+   "destroyed outside digests": 1.48,
    "destroyed by store": {
     "card": 48,
     "digest": 456,
@@ -127,6 +137,7 @@
     10.8,
     15.98
    ],
+   "destroyed outside digests": 4.21,
    "destroyed by store": {
     "card": 81,
     "digest": 902,
@@ -163,6 +174,7 @@
     9.3,
     13.63
    ],
+   "destroyed outside digests": 3.04,
    "destroyed by store": {
     "card": 44,
     "digest": 825,
@@ -201,6 +213,7 @@
     4.04,
     5.31
    ],
+   "destroyed outside digests": 0.96,
    "destroyed by store": {
     "digest": 369,
     "log": 96
@@ -232,6 +245,7 @@
     5.65,
     7.31
    ],
+   "destroyed outside digests": 1.81,
    "destroyed by store": {
     "card": 29,
     "digest": 464,
@@ -264,6 +278,7 @@
     6.03,
     7.86
    ],
+   "destroyed outside digests": 2.01,
    "destroyed by store": {
     "card": 13,
     "digest": 490,

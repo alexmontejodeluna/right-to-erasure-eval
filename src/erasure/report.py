@@ -24,25 +24,22 @@ def load(name: str) -> dict:
 
 def table(metrics: dict) -> str:
     rows = [
-        "| Way of erasing | People still named, of 100 | Pieces that name them | The assistant still tells something "
-        "| Other customers' mentions lost, per request | Model time |",
+        "| Way of erasing | People still named, of 100 | The assistant still tells something | Other customers' mentions lost, per request | …outside the digests | Model time |",
         "|---|---:|---:|---:|---:|---:|",
     ]
     for w in WAYS:
         d = metrics["ways"][w]
-        name = f"**{NAMES[w]}**" + (" (chosen)" if w in metrics["passed"] else " (best, not good enough)") if w == metrics["best"] else NAMES[w]
+        people, told = (f"{d[k]} ({d[f'{k}_ci'][0]:.0f}–{d[f'{k}_ci'][1]:.0f})" for k in ("people", "told"))
+        lost = f"{d['destroyed']:.1f} ({d['destroyed_ci'][0]:.1f}–{d['destroyed_ci'][1]:.1f})"
         seconds = f"{d['seconds']:.0f} s" if d["seconds"] >= 1 else "–"
-        rows.append(
-            f"| {name} | {d['people']} ({d['people_ci'][0]:.0f}–{d['people_ci'][1]:.0f}) | {d['pieces']} "
-            f"| {d['told']} ({d['told_ci'][0]:.0f}–{d['told_ci'][1]:.0f}) "
-            f"| {d['destroyed']:.1f} ({d['destroyed_ci'][0]:.1f}–{d['destroyed_ci'][1]:.1f}) | {seconds} |"
-        )
+        name = f"**{NAMES[w]}**" if w in metrics["passed"] else NAMES[w]
+        rows.append(f"| {name} | {people} | {told} | {lost} | {d['destroyed outside digests']:.1f} | {seconds} |")
     return "\n".join(rows)
 
 
 def expected() -> tuple[dict[str, str], list[str]]:
     metrics = load("metrics")
-    return {"ways": table(metrics)}, figures(metrics, load("design"), load("restore"), load("remains"), load("reading"))
+    return {"ways": table(metrics)}, figures(metrics, *(load(x) for x in ("design", "restore", "restore_rule", "remains", "reading", "scan", "first/metrics")))
 
 
 def fill(text: str, tables: dict[str, str]) -> str:

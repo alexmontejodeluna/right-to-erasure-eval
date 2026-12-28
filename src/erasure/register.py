@@ -29,7 +29,7 @@ class Register:
         body = json.dumps({k: v for k, v in row.items() if k != "signature"}, sort_keys=True).encode()
         return hmac.new(self.key, b"certificate" + body, hashlib.sha256).hexdigest()
 
-    def add(self, who: Person, way: str, before: System, after: System, still_found: int, waiting: int = 0, when: datetime | None = None) -> dict:
+    def add(self, who: Person, way: str, before: System, after: System, still_found: int, when: datetime | None = None) -> dict:
         """The certificate: what was removed or made again in each store. It doesn't name anybody."""
         changed = Counter(p.store for i, p in before.pieces.items() if i in after.pieces and after.pieces[i].body != p.body)
         removed = Counter(p.store for i, p in before.pieces.items() if i not in after.pieces)
@@ -42,7 +42,6 @@ class Register:
             "pieces removed": dict(sorted(removed.items())),
             "pieces rewritten": dict(sorted(changed.items())),
             "still found": still_found,
-            "notes waiting for a person": waiting,
         }
         row["signature"] = self.sign(row)
         self.rows.append(row)

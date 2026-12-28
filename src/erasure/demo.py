@@ -72,7 +72,10 @@ def build(models: dict) -> dict:
                 elif after[w][i] != bodies[i]:
                     flags = kept(bodies[i], after[w][i])
                     paper["after"][w] = flags if flags is not None else {"again": after[w][i], "me": spans(who, after[w][i])}
-            papers.append(paper)
+            told = measured[code]["ways"]["nothing"]
+            if paper["after"] or i in told["named"] or i in told["story"]:
+                papers.append(paper)
+        again = {w: sum(len(lost[w].get(p["id"], [])) for p in papers if isinstance(p["after"].get(w), dict)) for w in WAYS}
         out["people"].append(
             {
                 "id": code,
@@ -83,7 +86,8 @@ def build(models: dict) -> dict:
                 "twins": measured[code]["namesakes"],
                 "papers": papers,
                 "ways": {
-                    w: {k: measured[code]["ways"][w][k] for k in ("named", "story", "told", "answer")} | {"lost": len(measured[code]["ways"][w]["destroyed"])}
+                    w: {k: measured[code]["ways"][w][k] for k in ("named", "story", "told", "answer")}
+                    | {"lost": len(measured[code]["ways"][w]["destroyed"]) - again.get(w, 0), "again": again.get(w, 0)}
                     for w in ["nothing", *WAYS]
                 },
             }

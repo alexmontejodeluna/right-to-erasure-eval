@@ -8,7 +8,8 @@ import os
 import sys
 from pathlib import Path
 
-from .desk import Desk, Unknown
+from .desk import Desk, Undecided, Unknown
+from .llm import Model
 from .register import Register
 
 
@@ -27,6 +28,8 @@ def main(argv: list[str] | None = None) -> int:
         one.add_argument("--register", type=Path, default=Path("register.jsonl"))
         if name in ("preview", "erase"):
             one.add_argument("customer")
+        if name in ("preview", "erase", "restored"):
+            one.add_argument("--model", help="address of a llama-server: it decides the doubts and writes the digests and cards again")
         if name == "erase":
             one.add_argument("--decided", type=Path, help="JSON with each doubtful note and true if it is about this customer")
     a = parser.parse_args(argv)
@@ -45,7 +48,7 @@ def main(argv: list[str] | None = None) -> int:
         print("ERASURE_KEY is missing: 16 characters or more, kept apart from the register", file=sys.stderr)
         return 2
     register = Register(key.encode(), a.register)
-    desk = Desk(a.database, register)
+    desk = Desk(a.database, register, Model(a.model, "local") if getattr(a, "model", None) else None)
     try:
         if a.command == "preview":
             out = desk.preview(a.customer)
@@ -57,6 +60,10 @@ def main(argv: list[str] | None = None) -> int:
             out = {"certificates": len(register.rows), "valid": sum(register.valid(r) for r in register.rows)}
     except Unknown:
         print("there is no such customer", file=sys.stderr)
+        return 1
+    except Undecided as doubt:
+        print("Nothing was erased. Say which notes are about this customer in a JSON file and pass it with --decided:", file=sys.stderr)
+        print(json.dumps({n["note"]: None for n in doubt.notes}, ensure_ascii=False, indent=1))
         return 1
     print(json.dumps(out, ensure_ascii=False, indent=1))
     return 0

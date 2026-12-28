@@ -12,11 +12,11 @@ from collections import Counter
 from pathlib import Path
 
 from .derive import Piece
-from .erase import WAYS, System, erase
+from .erase import WAYS, System, erase, namesakes
 from .judge import Base, Judge, Words
 from .key import EMPTY, Key, told
 from .llm import Model
-from .names import home, level, tokens
+from .names import home, identifiers, level, named, tokens
 from .register import Register
 from .world import SEED, Person, build, plain
 
@@ -218,7 +218,7 @@ def test(models: dict[str, Model], tell: bool = True) -> None:
     print("TESTED", flush=True)
 
 
-def restore(models: dict[str, Model], way: str) -> None:
+def restore(models: dict[str, Model], way: str, name: str) -> None:
     """Erase 30 people one after another, bring back the backup of the day before, and repeat the erasures from the register."""
     start, key = load()
     ruler, (_, some) = Ruler(start, key), split(start)
@@ -248,8 +248,9 @@ def restore(models: dict[str, Model], way: str) -> None:
     text = json.dumps(register.rows, ensure_ascii=False)
     says = sum(x in text for p in some for x in (p.name, p.dni, p.phone, p.email, p.contract, f'"{p.id}"'))
     write(
-        "restore",
+        name,
         {
+            "way": way,
             "people": len(some),
             "after erasing": count(clean),
             "backup restored": count(start),
@@ -293,6 +294,22 @@ def remains() -> None:
     print(out)
 
 
+def scan(models: dict[str, Model], way: str) -> None:
+    """Without the key: does any number, e-mail, address or name of each person remain anywhere in the system, unless a namesake explains it?"""
+    system, _ = load()
+    _, some = split(system)
+    judge, out = chosen(models, system), Counter({"numbers, e-mails and addresses": 0, "names": 0})
+    for who in some:
+        after = erase(system, who, way, judge, lambda a, b: models["2B"].ask(a, b, 180)["answer"]).system
+        for x in [*after.texts.values(), *after.pieces.values()]:
+            if identifiers(who, x.body) or home(who, x.body) and not any(home(p, x.body) for p in after.people.values()):
+                out["numbers, e-mails and addresses"] += 1
+            elif named(who, x.body) and not namesakes(system, who, x.body):
+                out["names"] += 1
+    write("scan", {"way": way, "people": len(some), **out})
+    print(dict(out))
+
+
 def metrics() -> None:
     import numpy as np
     from scipy.stats import beta
@@ -327,6 +344,7 @@ def metrics() -> None:
             "told_ci": told_by["ci"],
             "destroyed": round(float(lost.mean()), 2),
             "destroyed_ci": [round(float(x), 2) for x in np.percentile(lost[pick].mean(axis=1), [2.5, 97.5])],
+            "destroyed outside digests": round(sum(store(i) != "digest" for x in e for i, _ in x["destroyed"]) / n, 2),
             "destroyed by store": dict(sorted(Counter(store(i) for x in e for i, _ in x["destroyed"]).items())),
             "judged": round(sum(x["judged"] for x in e) / n, 2),
             "remade": round(sum(x["remade"] for x in e) / n, 2),
@@ -335,7 +353,20 @@ def metrics() -> None:
         }
     passed = [w for w in WAYS if 100 * out[w]["people"] / n <= MOST_LEFT]
     best = min(passed, key=lambda w: out[w]["destroyed"]) if passed else min(WAYS, key=lambda w: out[w]["people"])
-    write("metrics", {"people": n, "with namesakes": sum(r["namesakes"] > 0 for r in rows), "ways": out, "passed": passed, "best": best})
+    first, second = (np.array([len(r["ways"][w]["destroyed"]) for r in rows]) for w in WAYS[-2:])
+    gap = (second - first)[pick].mean(axis=1)
+    more = {"lost": round(float((second - first).mean()), 2), "ci": [round(float(x), 2) for x in np.percentile(gap, [2.5, 97.5])]}
+    write(
+        "metrics",
+        {
+            "people": n,
+            "last way against the one before": more,
+            "with namesakes": sum(r["namesakes"] > 0 for r in rows),
+            "ways": out,
+            "passed": passed,
+            "best": best,
+        },
+    )
 
 
 def write(name: str, data: dict) -> None:
@@ -354,7 +385,9 @@ if __name__ == "__main__":
         metrics()
     elif sys.argv[1] == "metrics":
         metrics()
+    elif sys.argv[1] == "scan":
+        scan(MODELS, sys.argv[2])
     elif sys.argv[1] == "remains":
         remains()
     else:
-        restore(MODELS, sys.argv[2])
+        restore(MODELS, sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else "restore")
