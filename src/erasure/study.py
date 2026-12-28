@@ -10,7 +10,7 @@ from pathlib import Path
 
 from .derive import ANSWER, Piece
 from .erase import WAYS, System, erase
-from .judge import Judge
+from .judge import Base, Judge, Words
 from .key import Key, told
 from .llm import Model
 from .names import level
@@ -19,7 +19,8 @@ from .world import SEED, Person, build
 
 ROOT = Path(__file__).resolve().parents[2]
 DESIGN, TEST, IN_A_ROW = 40, 100, 30
-LEASTS = [0.02, 0.05, 0.1, 0.2, 0.3, 0.5, 0.7, 0.9]
+LEASTS = [0.05, 0.1, 0.2, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.7, 0.8, 0.9]
+JUDGES = ["words", "2B", "4B"]  # from the cheapest
 MOST_LEFT = 5  # people in 100
 
 
@@ -134,8 +135,8 @@ def design(models: dict[str, Model]) -> None:
     system, key = load()
     ruler, (some, _) = Ruler(system, key), split(system)
     rows, read = [], {}
-    for size, model in models.items():
-        judge = Judge(model, system)
+    for size in JUDGES:
+        judge = named_judge(size, models, system, 0.5)
         for least in LEASTS:
             judge.least = least
             left = destroyed = people = 0
@@ -146,13 +147,17 @@ def design(models: dict[str, Model]) -> None:
             rows.append({"judge": size, "least": least, "pieces left": left, "people left": people, "destroyed": destroyed})
             print(rows[-1], flush=True)
         read[size] = {"asked": judge.read // len(LEASTS), "seconds": round(judge.seconds / len(LEASTS), 1)}
-    chosen = min(rows, key=lambda r: (r["people left"], r["destroyed"], r["judge"], r["least"]))
+    chosen = min(rows, key=lambda r: (r["people left"], r["destroyed"], JUDGES.index(r["judge"]), r["least"]))
     write("design", {"people": len(some), "rows": rows, "chosen": chosen, "judges": read})
 
 
-def chosen(models: dict[str, Model], system: System) -> Judge:
+def named_judge(name: str, models: dict[str, Model], system: System, least: float) -> Base:
+    return Words(system, least) if name == "words" else Judge(models[name], system, least)
+
+
+def chosen(models: dict[str, Model], system: System) -> Base:
     best = json.loads((ROOT / "results" / "design.json").read_text(encoding="utf-8"))["chosen"]
-    return Judge(models[best["judge"]], system, best["least"])
+    return named_judge(best["judge"], models, system, best["least"])
 
 
 def test(models: dict[str, Model], tell: bool = True) -> None:

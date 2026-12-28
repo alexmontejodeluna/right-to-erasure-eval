@@ -12,7 +12,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 
 from .derive import DIGEST, Piece
-from .names import exact, home, identifiers, level, tolerant
+from .names import exact, first_only, home, identifiers, level, spans, tolerant
 from .world import Person, Text
 
 SENTENCE = re.compile(r"(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÑ¿¡])")
@@ -77,10 +77,15 @@ def database(system: System, who: Person) -> System:
 
 
 def namesakes(system: System, who: Person, part: str) -> list[Person]:
-    """The other customers that this part could be about. None if it carries something that only `who` has."""
+    """The other customers that the same words of this part could name. None if it carries something that only `who` has."""
     if identifiers(who, part) or home(who, part):
         return []
-    return [p for p in system.people.values() if p.id != who.id and tolerant(p, part)]
+    mine = spans(who, part)
+    return [
+        p
+        for p in system.people.values()
+        if p.id != who.id and first_only(p, part) and tolerant(p, part) and any(a < d and c < b for a, b in mine for c, d in spans(p, part))
+    ]
 
 
 def lineage(system: System, who: Person, remake: Callable[[str, str], str]) -> tuple[System, list[str]]:

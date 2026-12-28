@@ -1,7 +1,8 @@
 # Erasing a person from a system with AI
 
 Written on 28 December 2026, before any way of erasing was tried on what the models wrote. Only the answer key and the code had been tried, on the messages. Reading
-the first digests I made the key looser: the model breaks names in ways I hadn't thought of. The searches stayed as they were.
+the first digests I made the key looser: the model breaks names in ways I hadn't thought of. The searches stayed as they were. The question for the judge was
+rewritten after trying it on 24 notes of the 40 people that set it, and a judge made of code was added.
 
 ## The problem
 
@@ -24,7 +25,7 @@ a digest for every eight messages and the 300 answers in the log. The search ind
 | database only | deletes the customer's row and the messages under their number |
 | exact search | and what has their name, identity number, phone, e-mail or contract, letter by letter |
 | tolerant search | and also without accents, in another order, with a slip, with a short name or with the phone written in another way |
-| tolerant search + judge | and when the part could be about a namesake, a local model says who it is about |
+| tolerant search + judge | and when the part could be about a namesake, a judge says who it is about, from what each one told the company |
 | lineage | each piece knows from which messages it was made: the ones that came from this person are made again without them |
 | lineage + search | and then the tolerant search with the judge looks for what others said about them, which the lineage can't know |
 
@@ -48,8 +49,8 @@ in the bytes of the SQLite file.
 
 ## Decision rule
 
-1. The judge is set with 40 people, "tolerant search + judge": the threshold and the model (2B or 4B) that leave fewest people named, then destroy least, then the
-   smaller model, then the one that erases more in case of doubt. Everything is measured with 100 others.
+1. The judge is set with 40 people, "tolerant search + judge": the threshold and the kind of judge (code that compares the words around the name with what each customer told, a
+   2B model or a 4B model) that leave fewest people named, then destroy least, then the cheapest, then the one that erases more in case of doubt. Everything is measured with 100 others.
 2. A way that leaves more than 5 of the 100 people named is out.
 3. Among the rest, the one that destroys least by mistake wins. If none passes, the one that leaves fewest people named is reported as the best, and as not good enough.
 
