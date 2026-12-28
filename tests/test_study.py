@@ -27,3 +27,12 @@ def test_the_ruler_counts_what_is_left_and_what_was_lost():
     after = System(before.people, texts, pieces)
     assert ruler.left(ANA, after)["named"] == ["T3", "I1", "F1"]
     assert sorted(ruler.destroyed(ANA, after)) == [("D1", "C2"), ("D1", "C3")]
+
+
+def test_a_name_in_a_piece_made_again_from_other_messages_is_somebody_elses():
+    before = system()
+    ruler = Ruler(before, KEY)
+    texts = {i: t for i, t in before.texts.items() if i == "T2"}
+    for again, left in ((True, []), (False, ["D1"])):
+        digest = Piece("D1", "digest", "Teresa llama.", ["T2"], again)
+        assert ruler.left(ANA, System(before.people, texts, {"D1": digest}))["named"] == left

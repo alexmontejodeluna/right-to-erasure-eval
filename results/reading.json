@@ -1,0 +1,15 @@
+{
+ "how": "Read by an AI assistant with the sources of each piece at hand. It isn't a second person.",
+ "first round": {
+  "way": "lineage + search",
+  "pieces left": 6,
+  "theirs": ["D070", "F0391"],
+  "can't be known": ["L0215"],
+  "somebody else's": ["I0065", "I0164", "F0399"]
+ },
+ "key finds nobody": {
+  "pieces": 50,
+  "names missed": 0,
+  "problem told in other words, without a name": ["D157", "D166", "D105", "D165", "D051", "L0184"]
+ }
+}

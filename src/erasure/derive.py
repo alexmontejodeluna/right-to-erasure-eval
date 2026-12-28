@@ -34,6 +34,7 @@ class Piece:
     store: str  # index, card, digest, log
     body: str
     made_from: list[str]  # texts (T…) and customers (C…)
+    again: bool = False  # made again after an erasure, only from what remains
 
 
 def chunks(texts: list[Text], size: int = 3) -> list[Piece]:
@@ -102,7 +103,7 @@ def generate(model: Model) -> None:
             print("card", i, pieces[-1].body[:90].replace("\n", " "), flush=True)
     pieces += logs(people, index, model, random.Random(SEED + 1))
     out = ROOT / "data" / "pieces.jsonl"
-    out.write_text("".join(json.dumps(asdict(p), ensure_ascii=False) + "\n" for p in pieces), encoding="utf-8")
+    out.write_text("".join(json.dumps({k: v for k, v in asdict(p).items() if k != "again"}, ensure_ascii=False) + "\n" for p in pieces), encoding="utf-8")
     print("GENERATED", len(pieces), flush=True)
 
 

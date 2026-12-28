@@ -79,3 +79,7 @@ three corrections: a home in common no longer counts as the same name, the key k
 
 The judge is set again with the same 40 people. The seven ways are measured with 100 people that weren't in the first round, with the same decision rule. The 30 people erased in a row
 use the way that wins.
+
+**A correction while the second round was running** (28 December, 27 people measured). The seventh way had left three pieces and I read them. All three named another customer: they were digests
+made again from messages that no longer said anything about the person. So the key now follows the logic: a piece made again only from messages that don't name somebody can't name them. The ways of
+erasing, the judge and the people were not touched, and what the models had answered was counted again.

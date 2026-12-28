@@ -66,6 +66,9 @@ class Ruler:
         for i, behind in self.behind.items():
             if who.id not in behind or (piece := self._now(i, after)) is None:
                 continue
+            now = after.pieces[i]
+            if now.again and not any(who.id in self.key.written(self.system.texts[x], after.texts[x].body) for x in now.made_from if x in after.texts):
+                continue  # made again from messages that don't name them: a name there is somebody else's
             same = piece.body == self.system.pieces[i].body
             if who.id in (self.named[i] if same else self.key.about(piece)):
                 out["named"].append(i)

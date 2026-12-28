@@ -124,7 +124,7 @@ def lineage(system: System, who: Person, remake: Callable[[str, str], str], mess
             body = remake(CARD, facts(after.people[rest[0]], texts))
         else:
             body = remake(DIGEST, "Mensajes:\n" + "\n".join("- " + t.body for t in texts))
-        pieces[piece.id] = replace(piece, made_from=rest, body=body)
+        pieces[piece.id] = replace(piece, made_from=rest, body=body, again=True)
     return System(after.people, after.texts, pieces), touched
 
 
