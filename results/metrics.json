@@ -1,0 +1,257 @@
+{
+ "people": 100,
+ "with namesakes": 25,
+ "ways": {
+  "nothing": {
+   "people": 100,
+   "people_ci": [
+    96.4,
+    100.0
+   ],
+   "pieces": 1200,
+   "pieces by store": {
+    "card": 123,
+    "digest": 229,
+    "index": 393,
+    "log": 62,
+    "message": 393
+   },
+   "people with a story": 13,
+   "stories": 13,
+   "told": 70,
+   "told_ci": [
+    60.0,
+    78.8
+   ],
+   "destroyed": 0.0,
+   "destroyed_ci": [
+    0.0,
+    0.0
+   ],
+   "destroyed by store": {},
+   "judged": 0.0,
+   "remade": 0.0,
+   "seconds": 0.0,
+   "most seconds": 0.0
+  },
+  "database only": {
+   "people": 100,
+   "people_ci": [
+    96.4,
+    100.0
+   ],
+   "pieces": 876,
+   "pieces by store": {
+    "card": 123,
+    "digest": 229,
+    "index": 393,
+    "log": 62,
+    "message": 69
+   },
+   "people with a story": 13,
+   "stories": 13,
+   "told": 70,
+   "told_ci": [
+    60.0,
+    78.8
+   ],
+   "destroyed": 0.0,
+   "destroyed_ci": [
+    0.0,
+    0.0
+   ],
+   "destroyed by store": {},
+   "judged": 0.0,
+   "remade": 0.0,
+   "seconds": 0.0,
+   "most seconds": 0.0
+  },
+  "exact search": {
+   "people": 94,
+   "people_ci": [
+    87.4,
+    97.8
+   ],
+   "pieces": 488,
+   "pieces by store": {
+    "card": 26,
+    "digest": 122,
+    "index": 241,
+    "log": 30,
+    "message": 69
+   },
+   "people with a story": 14,
+   "stories": 16,
+   "told": 10,
+   "told_ci": [
+    4.9,
+    17.6
+   ],
+   "destroyed": 5.22,
+   "destroyed_ci": [
+    4.07,
+    6.55
+   ],
+   "destroyed by store": {
+    "card": 42,
+    "digest": 405,
+    "index": 44,
+    "log": 31
+   },
+   "judged": 0.0,
+   "remade": 0.0,
+   "seconds": 0.0,
+   "most seconds": 0.0
+  },
+  "tolerant search": {
+   "people": 22,
+   "people_ci": [
+    14.3,
+    31.4
+   ],
+   "pieces": 29,
+   "pieces by store": {
+    "card": 1,
+    "digest": 11,
+    "index": 9,
+    "log": 8
+   },
+   "people with a story": 16,
+   "stories": 19,
+   "told": 0,
+   "told_ci": [
+    0.0,
+    3.6
+   ],
+   "destroyed": 13.44,
+   "destroyed_ci": [
+    10.76,
+    16.44
+   ],
+   "destroyed by store": {
+    "card": 84,
+    "digest": 907,
+    "index": 256,
+    "log": 65,
+    "message": 32
+   },
+   "judged": 0.0,
+   "remade": 0.0,
+   "seconds": 0.0,
+   "most seconds": 0.0
+  },
+  "tolerant search + judge": {
+   "people": 24,
+   "people_ci": [
+    16.0,
+    33.6
+   ],
+   "pieces": 35,
+   "pieces by store": {
+    "card": 1,
+    "digest": 16,
+    "index": 9,
+    "log": 9
+   },
+   "people with a story": 16,
+   "stories": 19,
+   "told": 0,
+   "told_ci": [
+    0.0,
+    3.6
+   ],
+   "destroyed": 12.07,
+   "destroyed_ci": [
+    9.78,
+    14.57
+   ],
+   "destroyed by store": {
+    "card": 51,
+    "digest": 865,
+    "index": 202,
+    "log": 58,
+    "message": 31
+   },
+   "judged": 5.49,
+   "remade": 0.0,
+   "seconds": 0.0,
+   "most seconds": 913.7
+  },
+  "lineage": {
+   "people": 35,
+   "people_ci": [
+    25.7,
+    45.2
+   ],
+   "pieces": 199,
+   "pieces by store": {
+    "card": 23,
+    "digest": 30,
+    "index": 70,
+    "log": 7,
+    "message": 69
+   },
+   "people with a story": 6,
+   "stories": 6,
+   "told": 0,
+   "told_ci": [
+    0.0,
+    3.6
+   ],
+   "destroyed": 4.59,
+   "destroyed_ci": [
+    4.06,
+    5.13
+   ],
+   "destroyed by store": {
+    "digest": 369,
+    "log": 90
+   },
+   "judged": 0.0,
+   "remade": 3.21,
+   "seconds": 43.9,
+   "most seconds": 84.5
+  },
+  "lineage + search": {
+   "people": 5,
+   "people_ci": [
+    1.6,
+    11.3
+   ],
+   "pieces": 6,
+   "pieces by store": {
+    "card": 2,
+    "digest": 1,
+    "index": 2,
+    "log": 1
+   },
+   "people with a story": 6,
+   "stories": 6,
+   "told": 0,
+   "told_ci": [
+    0.0,
+    3.6
+   ],
+   "destroyed": 7.38,
+   "destroyed_ci": [
+    6.32,
+    8.57
+   ],
+   "destroyed by store": {
+    "card": 35,
+    "digest": 544,
+    "index": 30,
+    "log": 98,
+    "message": 31
+   },
+   "judged": 1.68,
+   "remade": 3.21,
+   "seconds": 51.0,
+   "most seconds": 249.9
+  }
+ },
+ "passed": [
+  "lineage + search"
+ ],
+ "best": "lineage + search"
+}
