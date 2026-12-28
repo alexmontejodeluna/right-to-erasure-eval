@@ -1,0 +1,285 @@
+{
+ "people": 100,
+ "with namesakes": 25,
+ "ways": {
+  "nothing": {
+   "people": 100,
+   "people_ci": [
+    96.4,
+    100.0
+   ],
+   "pieces": 1216,
+   "pieces by store": {
+    "card": 114,
+    "digest": 243,
+    "index": 397,
+    "log": 62,
+    "message": 400
+   },
+   "people with a story": 15,
+   "stories": 21,
+   "told": 77,
+   "told_ci": [
+    67.5,
+    84.8
+   ],
+   "destroyed": 0.0,
+   "destroyed_ci": [
+    0.0,
+    0.0
+   ],
+   "destroyed by store": {},
+   "judged": 0.0,
+   "remade": 0.0,
+   "seconds": 0.0,
+   "most seconds": 0.0
+  },
+  "database only": {
+   "people": 100,
+   "people_ci": [
+    96.4,
+    100.0
+   ],
+   "pieces": 867,
+   "pieces by store": {
+    "card": 114,
+    "digest": 243,
+    "index": 397,
+    "log": 62,
+    "message": 51
+   },
+   "people with a story": 15,
+   "stories": 21,
+   "told": 77,
+   "told_ci": [
+    67.5,
+    84.8
+   ],
+   "destroyed": 0.0,
+   "destroyed_ci": [
+    0.0,
+    0.0
+   ],
+   "destroyed by store": {},
+   "judged": 0.0,
+   "remade": 0.0,
+   "seconds": 0.0,
+   "most seconds": 0.0
+  },
+  "exact search": {
+   "people": 98,
+   "people_ci": [
+    93.0,
+    99.8
+   ],
+   "pieces": 460,
+   "pieces by store": {
+    "card": 16,
+    "digest": 126,
+    "index": 236,
+    "log": 31,
+    "message": 51
+   },
+   "people with a story": 17,
+   "stories": 24,
+   "told": 9,
+   "told_ci": [
+    4.2,
+    16.4
+   ],
+   "destroyed": 6.04,
+   "destroyed_ci": [
+    4.51,
+    7.75
+   ],
+   "destroyed by store": {
+    "card": 48,
+    "digest": 456,
+    "index": 66,
+    "log": 34
+   },
+   "judged": 0.0,
+   "remade": 0.0,
+   "seconds": 0.0,
+   "most seconds": 0.0
+  },
+  "tolerant search": {
+   "people": 22,
+   "people_ci": [
+    14.3,
+    31.4
+   ],
+   "pieces": 32,
+   "pieces by store": {
+    "digest": 11,
+    "index": 10,
+    "log": 11
+   },
+   "people with a story": 20,
+   "stories": 27,
+   "told": 0,
+   "told_ci": [
+    0.0,
+    3.6
+   ],
+   "destroyed": 13.23,
+   "destroyed_ci": [
+    10.8,
+    15.98
+   ],
+   "destroyed by store": {
+    "card": 81,
+    "digest": 902,
+    "index": 248,
+    "log": 62,
+    "message": 30
+   },
+   "judged": 0.0,
+   "remade": 0.0,
+   "seconds": 0.0,
+   "most seconds": 0.0
+  },
+  "tolerant search + judge": {
+   "people": 24,
+   "people_ci": [
+    16.0,
+    33.6
+   ],
+   "pieces": 37,
+   "pieces by store": {
+    "digest": 14,
+    "index": 10,
+    "log": 13
+   },
+   "people with a story": 20,
+   "stories": 27,
+   "told": 0,
+   "told_ci": [
+    0.0,
+    3.6
+   ],
+   "destroyed": 11.29,
+   "destroyed_ci": [
+    9.3,
+    13.63
+   ],
+   "destroyed by store": {
+    "card": 44,
+    "digest": 825,
+    "index": 182,
+    "log": 52,
+    "message": 26
+   },
+   "judged": 5.24,
+   "remade": 0.0,
+   "seconds": 0.0,
+   "most seconds": 908.6
+  },
+  "lineage": {
+   "people": 28,
+   "people_ci": [
+    19.5,
+    37.9
+   ],
+   "pieces": 144,
+   "pieces by store": {
+    "card": 14,
+    "digest": 24,
+    "index": 51,
+    "log": 4,
+    "message": 51
+   },
+   "people with a story": 9,
+   "stories": 12,
+   "told": 1,
+   "told_ci": [
+    0.0,
+    5.4
+   ],
+   "destroyed": 4.65,
+   "destroyed_ci": [
+    4.04,
+    5.31
+   ],
+   "destroyed by store": {
+    "digest": 369,
+    "log": 96
+   },
+   "judged": 0.0,
+   "remade": 3.47,
+   "seconds": 46.9,
+   "most seconds": 86.6
+  },
+  "lineage + search": {
+   "people": 3,
+   "people_ci": [
+    0.6,
+    8.5
+   ],
+   "pieces": 3,
+   "pieces by store": {
+    "log": 3
+   },
+   "people with a story": 11,
+   "stories": 14,
+   "told": 0,
+   "told_ci": [
+    0.0,
+    3.6
+   ],
+   "destroyed": 6.45,
+   "destroyed_ci": [
+    5.65,
+    7.31
+   ],
+   "destroyed by store": {
+    "card": 29,
+    "digest": 464,
+    "index": 26,
+    "log": 100,
+    "message": 26
+   },
+   "judged": 1.12,
+   "remade": 3.47,
+   "seconds": 54.2,
+   "most seconds": 270.6
+  },
+  "messages, then lineage": {
+   "people": 0,
+   "people_ci": [
+    0.0,
+    3.6
+   ],
+   "pieces": 0,
+   "pieces by store": {},
+   "people with a story": 5,
+   "stories": 7,
+   "told": 0,
+   "told_ci": [
+    0.0,
+    3.6
+   ],
+   "destroyed": 6.91,
+   "destroyed_ci": [
+    6.03,
+    7.86
+   ],
+   "destroyed by store": {
+    "card": 13,
+    "digest": 490,
+    "index": 26,
+    "log": 136,
+    "message": 26
+   },
+   "judged": 0.54,
+   "remade": 4.77,
+   "seconds": 59.1,
+   "most seconds": 197.4
+  }
+ },
+ "passed": [
+  "lineage + search",
+  "messages, then lineage"
+ ],
+ "best": "lineage + search"
+}
