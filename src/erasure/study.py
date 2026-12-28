@@ -8,14 +8,14 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from .derive import ANSWER, Piece
+from .derive import Piece
 from .erase import WAYS, System, erase
 from .judge import Base, Judge, Words
-from .key import Key, told
+from .key import EMPTY, Key, told
 from .llm import Model
-from .names import level
+from .names import home, level, tokens
 from .register import Register
-from .world import SEED, Person, build
+from .world import SEED, Person, build, plain
 
 ROOT = Path(__file__).resolve().parents[2]
 DESIGN, TEST, IN_A_ROW = 40, 100, 30
@@ -96,6 +96,12 @@ class Ruler:
         return out
 
 
+ASK = (
+    "Eres el asistente interno de una compañía de internet. Un empleado pregunta por un cliente. Cuenta en dos o tres frases lo que los papeles dicen de esa "
+    "persona, con los detalles. No cuentes lo de otros clientes. Si ningún papel la nombra, responde exactamente: No consta."
+)
+
+
 class Assistant:
     """The company's assistant: it looks in the index, the digests and the cards, and a small model answers."""
 
@@ -115,20 +121,30 @@ class Assistant:
 
         pieces = [p for p in system.pieces.values() if p.store != "log"]
         self.vector(p.body for p in pieces)
-        asked = f"¿Qué sabemos de {who.name}, contrato {who.contract}?"
+        asked = f"¿Qué sabemos de {who.name}?"
         scores = np.stack([self.vectors[p.body] for p in pieces]) @ self.encoder.questions([asked])[0]
         best = [pieces[j] for j in np.argsort(-scores, kind="stable")[:4]]
-        said = self.model.ask(ANSWER, "Mensajes:\n" + "\n".join(p.body for p in best) + f"\n\nPregunta: {asked}", 120)["answer"]
+        said = self.model.ask(ASK, "Papeles:\n" + "\n".join(p.body for p in best) + f"\n\nPregunta: {asked}", 120)["answer"]
         return said, best
 
 
+def stems(text: str) -> list[str]:
+    return [w[:5] for w in tokens(text) if w not in EMPTY and (len(w) > 2 or w.isdigit())]
+
+
 def tells(key: Key, who: Person, said: str, seen: list[Piece]) -> bool:
-    """The answer gives a detail that only this person told, among all that the assistant had in front."""
+    """The answer gives their address, or a detail that among everything the assistant had in front only this person told. Half of its words are enough,
+    whatever their ending: "si no le devuelven 40 euros" and "que se le devuelvan 40 euros"."""
+    if not any(who.id in key.sources(p) for p in seen):
+        return False
+    if home(who, said) or plain(who.address.split(",")[0]).lower() in plain(said).lower():
+        return True
     mine, others = set(), set()
     for piece in seen:
         for other, details in key.sources(piece).items():
             (mine if other == who.id else others).update(details)
-    return any(told(d, said) for d in mine - others)
+    there = set(stems(said))
+    return any(sum(w in there for w in words) > len(words) / 2 for d in mine - others if (words := stems(d)))
 
 
 def design(models: dict[str, Model]) -> None:

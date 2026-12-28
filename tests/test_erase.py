@@ -13,7 +13,7 @@ def person(id, first, last1, last2, n):
 ANA, TWIN, LUIS = person("C1", "Teresa", "Muñoz", "Gil", 1), person("C2", "Teresa", "Muñoz", "Gil", 2), person("C3", "Rafael", "Castro", "Sanz", 3)
 TEXTS = [
     Text("T1", "C1", "correo", 1, "Correo recibido. Escribe Tere Muñoz: se quiere dar de baja.", {"C1": "short"}, {"C1": "si no le devuelven 40 euros"}),
-    Text("T2", "C2", "correo", 2, "Correo recibido. Escribe Teresa Muñoz Gil: le robaron el móvil.", {"C2": "name"}, {"C2": "en el gimnasio"}),
+    Text("T2", "C2", "correo", 2, "Correo recibido. Escribe Teresa Muñoz Gil: le robaron el móvil en el gimnasio.", {"C2": "name"}, {"C2": "en el gimnasio"}),
     Text(
         "T3",
         "C3",
@@ -21,13 +21,16 @@ TEXTS = [
         3,
         "Correo recibido. Escribe Rafael Castro Sanz: espera al técnico. Dice que su pareja, Teresa Muñoz, también tiene un problema.",
         {"C3": "name", "C1": "third party"},
+        {"C3": "en la casa de Montesol", "C1": "con un recargo de 30 euros"},
     ),
 ]
 
 
 def system():
     index = Piece("I1", "index", "\n".join(f"Día {t.day}. {t.body}" for t in TEXTS), ["T1", "T2", "T3"])
-    digest = Piece("D1", "digest", "Tere Muñoz se da de baja. A Teresa Muñoz Gil le robaron el móvil. Rafael Castro espera al técnico.", ["T1", "T2", "T3"])
+    digest = Piece(
+        "D1", "digest", "Tere Muñoz se da de baja. A Teresa Muñoz Gil le robaron el móvil en el gimnasio. Rafael Castro espera al técnico.", ["T1", "T2", "T3"]
+    )
     card = Piece("F1", "card", "Teresa Muñoz Gil vive en Calle Hormiga 1, 1.º A.", ["C1", "T1"])
     return System({p.id: p for p in (ANA, TWIN, LUIS)}, {t.id: t for t in TEXTS}, {p.id: p for p in (index, digest, card)})
 

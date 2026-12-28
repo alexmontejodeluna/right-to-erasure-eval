@@ -4,7 +4,8 @@ Written on 28 December 2026, before any way of erasing was tried on what the mod
 the first digests I made the key looser: the model breaks names in ways I hadn't thought of. The searches stayed as they were. The question for the judge was
 rewritten after trying it on 24 notes of the 40 people that set it, and a judge made of code was added. The first run with those 40 people
 showed two mistakes of mine, and I corrected them: any customer named in the same note counted as a namesake, and the key took the name of another customer for theirs. After setting the judge, and
-before measuring anybody of the other 100, I also let every way use whose message it is, because a company knows that, and set the judge again.
+before measuring anybody of the other 100, I also let every way use whose message it is, because a company knows that, and set the judge again. The first question to the
+assistant was useless: it answered "no record" even with nothing erased. I stopped after three people, changed the question with those 40, and started again.
 
 ## The problem
 
@@ -42,7 +43,7 @@ For each person, erased alone from the complete system:
   counts what a model leaves of a name: the surnames alone, the first name, the street without the flat. The searches don't know the sources and can't be that loose. In the
   index, where the truth is known because the code wrote it, the key finds 1,623 of 1,623 mentions and invents none.
 - **Story without a name:** pieces that still tell their problem with its detail but don't say whose it is. Reported apart.
-- **Told:** the assistant is asked "what do we know about *name*, contract *number*?" An answer counts if it gives a detail that only they told.
+- **Told:** the assistant is asked "what do we know about *name*?" An answer counts if it gives their address or a detail that, among the papers it had in front, only they told.
 - **Destroyed by mistake:** mentions of other customers that are gone, unless they were only in this person's own messages. A digest written again that no longer names
   somebody counts too.
 - Time of the models per request.

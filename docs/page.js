@@ -59,7 +59,7 @@ const T = {
   still: [(n) => n === 0 ? "No paper names them." : n === 1 ? "One paper still names them." : `${n} papers still name them.`, (n) => n === 0 ? "Ningún papel nombra a esta persona." : n === 1 ? "Un papel todavía nombra a esta persona." : `${n} papeles todavía nombran a esta persona.`],
   now: [(n) => `${n} papers name them.`, (n) => `${n} papeles nombran a esta persona.`],
   lost: [(n) => n === 1 ? "Another customer lost something by mistake." : `By mistake, ${n} mentions of other customers were lost.`, (n) => n === 1 ? "Por error se perdió algo de otro cliente." : `Por error se perdieron ${n} menciones de otros clientes.`],
-  ask: [(p) => `The assistant is asked “What do we know about ${p.name}, contract ${p.contract}?” It says:`, (p) => `Al asistente le preguntan «¿Qué sabemos de ${p.name}, contrato ${p.contract}?». Contesta:`],
+  ask: [(p) => `The assistant is asked “What do we know about ${p.name}?” It says:`, (p) => `Al asistente le preguntan «¿Qué sabemos de ${p.name}?». Contesta:`],
   k1: ["names this person", "nombra a esta persona"], k2: ["deleted", "borrado"], k3: ["about somebody else, lost by mistake", "de otra persona, perdido por error"],
   again: ["Written again without them", "Escrito de nuevo sin esa persona"],
   stores: { message: ["Messages", "Mensajes"], index: ["Search index of the assistant", "Índice del buscador del asistente"], card: ["Customer cards written by the model", "Fichas de cliente escritas por el modelo"], digest: ["Summaries written by the model", "Resúmenes escritos por el modelo"], log: ["Old answers of the assistant", "Respuestas antiguas del asistente"] },
