@@ -1,8 +1,9 @@
 """The ways of erasing a person. Each one gets the complete system and returns what is left of it.
 
 A piece is made of parts: the messages of an index entry, the sentences of a digest, a whole card or log entry. A search takes out the parts that
-match, so a digest doesn't disappear because of one sentence. It takes out a whole message of the index, because it can't tell whose it was. Once the
-lineage has removed the person's own messages, any mention left is inside somebody else's, and only that sentence goes.
+match, so a digest doesn't disappear because of one sentence. It takes out a whole message of the index, because it can't tell whose it was. The lineage
+can: once the person's own messages are gone, any mention left is inside somebody else's, and only that sentence goes. And if the piece was made from the
+messages of a namesake, the name is the namesake's.
 """
 
 from __future__ import annotations
@@ -45,22 +46,31 @@ def join(piece: Piece, left: list[str]) -> str:
     return ("\n" if piece.store == "index" else " ").join(left)
 
 
-def redact(body: str, matches: Callable[[str], bool]) -> str:
+Matches = Callable[[str, set[str]], bool]
+
+
+def redact(body: str, matches: Matches, owners: set[str]) -> str:
     """The text without the sentences that match, or nothing if what remains says nothing."""
     old = SENTENCE.split(body)
-    left = [x for x in old if not matches(x)]
+    left = [x for x in old if not matches(x, owners)]
     return body if len(left) == len(old) else " ".join(left) if len(" ".join(left)) > 45 else ""
 
 
-def cut(system: System, matches: Callable[[str], bool], own_gone: bool = False) -> tuple[System, list[str]]:
-    """Take out of every message and piece the parts that match."""
+def cut(system: System, matches: Matches, origin: bool = False) -> tuple[System, list[str]]:
+    """Take out of every message and piece the parts that match. `matches` also gets the customers whose own messages are behind the part.
+
+    The company always knows that for a message: it has the number of its customer. For a piece it only knows it with `origin`, the lineage.
+    """
     texts, pieces, touched = {}, {}, []
     for t in system.texts.values():
-        if body := redact(t.body, matches):
+        if body := redact(t.body, matches, {t.owner}):
             texts[t.id] = t if body == t.body else replace(t, body=body)
     for p in system.pieces.values():
-        old = parts(p)
-        left = [redact(x, matches) if own_gone and p.store == "index" else "" if matches(x) else x for x in old]
+        old, sources = parts(p), [system.texts[i].owner if i in system.texts else i for i in p.made_from] if origin else []
+        if origin and p.store == "index" and len(old) == len(sources):
+            left = [redact(x, matches, {o}) for x, o in zip(old, sources, strict=True)]
+        else:
+            left = ["" if matches(x, set(sources)) else x for x in old]
         if left == old:
             pieces[p.id] = p
             continue
@@ -116,28 +126,27 @@ def erase(system: System, who: Person, way: str, judge: Judge, remake: Callable[
     """`judge(who, others, part)`: is this part about `who`, and not about one of the other customers it could be about? `remake`: ask the model again."""
     asked = 0
 
-    def about(part: str) -> bool:
-        nonlocal asked
-        if not tolerant(who, part):
-            return False
-        others = namesakes(system, who, part)
-        asked += bool(others)
-        return not others or judge(who, others, part)
+    def finds(search: Callable[[Person, str], bool], ask: bool = False) -> Matches:
+        def matches(part: str, owners: set[str]) -> bool:
+            nonlocal asked
+            if not search(who, part):
+                return False
+            others = namesakes(system, who, part)
+            if any(p.id in owners for p in others):  # the words are the name of whoever wrote it
+                return False
+            asked += bool(others and ask)
+            return not others or not ask or judge(who, others, part)
+
+        return matches
 
     if way == "database only":
         return Result(database(system, who))
-    if way == "exact search":
-        after, touched = cut(database(system, who), lambda s: exact(who, s))
-        return Result(after, touched=touched)
-    if way == "tolerant search":
-        after, touched = cut(database(system, who), lambda s: tolerant(who, s))
-        return Result(after, touched=touched)
-    if way == "tolerant search + judge":
-        after, touched = cut(database(system, who), about)
+    if way in ("exact search", "tolerant search", "tolerant search + judge"):
+        after, touched = cut(database(system, who), finds(exact if way == "exact search" else tolerant, way.endswith("judge")))
         return Result(after, asked, touched=touched)
     after, touched = lineage(system, who, remake)
     remade = sum(system.pieces[i].store == "digest" and i in after.pieces for i in touched)
     if way == "lineage":
         return Result(after, remade=remade, touched=touched)
-    after, more = cut(after, about, own_gone=True)
+    after, more = cut(after, finds(tolerant, ask=True), origin=True)
     return Result(after, asked, remade, sorted({*touched, *more}))

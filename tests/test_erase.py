@@ -75,3 +75,17 @@ def test_the_original_system_is_not_touched(way):
     s = system()
     erase(s, ANA, way, lambda who, others, part: True, lambda a, b: "")
     assert s.pieces["I1"].body == system().pieces["I1"].body and set(s.people) == {"C1", "C2", "C3"}
+
+
+def test_whoever_wrote_it_explains_the_name():
+    """The messages carry the number of their customer, so no search takes the namesake's for hers. In the pieces only the lineage knows it."""
+    asked = []
+
+    def judge(who, others, part):
+        asked.append(part)
+        return True
+
+    after = erase(system(), ANA, "exact search", judge, lambda a, b: "").system
+    assert "robaron" in after.texts["T2"].body and "robaron" not in after.pieces["I1"].body
+    after = erase(system(), ANA, "lineage + search", judge, lambda a, b: "Resumen nuevo.").system
+    assert "robaron" in after.pieces["I1"].body and asked and all("su pareja" in x for x in asked)

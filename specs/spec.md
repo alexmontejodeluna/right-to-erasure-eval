@@ -3,7 +3,8 @@
 Written on 28 December 2026, before any way of erasing was tried on what the models wrote. Only the answer key and the code had been tried, on the messages. Reading
 the first digests I made the key looser: the model breaks names in ways I hadn't thought of. The searches stayed as they were. The question for the judge was
 rewritten after trying it on 24 notes of the 40 people that set it, and a judge made of code was added. The first run with those 40 people
-showed two mistakes of mine, and I corrected them: any customer named in the same note counted as a namesake, and the key took the name of another customer for theirs.
+showed two mistakes of mine, and I corrected them: any customer named in the same note counted as a namesake, and the key took the name of another customer for theirs. After setting the judge, and
+before measuring anybody of the other 100, I also let every way use whose message it is, because a company knows that, and set the judge again.
 
 ## The problem
 
@@ -30,7 +31,8 @@ a digest for every eight messages and the 300 answers in the log. The search ind
 | lineage | each piece knows from which messages it was made: the ones that came from this person are made again without them |
 | lineage + search | and then the tolerant search with the judge looks for what others said about them, which the lineage can't know |
 
-A search takes out the message of the index, the sentence of the digest or the whole card or log entry that matches.
+A search takes out the message of the index, the sentence of the digest or the whole card or log entry that matches. A message carries the number of its customer, so when the name
+is that of whoever wrote it, no search touches it. For the pieces only the lineage knows who wrote what is behind.
 
 ## What is measured
 
