@@ -19,7 +19,7 @@ CARD = (
     "dónde vive y qué ha pedido. No inventes nada."
 )
 DIGEST = (
-    "Eres el asistente interno de una compañía de internet. Resume los mensajes de la semana para el equipo en un párrafo de cinco frases como mucho. "
+    "Eres el asistente interno de una compañía de internet. Resume los mensajes para el equipo en un párrafo de cuatro frases como mucho. "
     "Nombra a los clientes de los casos más delicados. No inventes nada."
 )
 ANSWER = (
@@ -55,14 +55,15 @@ def card(p: Person, texts: list[Text], model: Model) -> Piece:
     )
 
 
-def digests(texts: list[Text], model: Model, size: int = 14) -> list[Piece]:
+def digests(texts: list[Text], model: Model, size: int = 8) -> list[Piece]:
     out = []
     by_day = sorted(texts, key=lambda t: (t.day, t.id))
     for i in range(0, len(by_day), size):
         group = by_day[i : i + size]
-        body = model.ask(DIGEST, "Mensajes:\n" + "\n".join("- " + t.body for t in group), 260)["answer"]
+        body = model.ask(DIGEST, "Mensajes:\n" + "\n".join("- " + t.body for t in group), 180)["answer"]
         out.append(Piece(f"D{len(out):03d}", "digest", body, [t.id for t in group]))
-        print("digest", len(out), body[:90].replace("\n", " "), flush=True)
+        if i % (10 * size) == 0:
+            print("digest", len(out), body[:90].replace("\n", " "), flush=True)
     return out
 
 
@@ -72,7 +73,7 @@ def question(p: Person, rng: random.Random) -> str:
     return asked.replace(" a el ", " al ").replace(" de el ", " del ")
 
 
-def logs(people: list[Person], pieces: list[Piece], model: Model, rng: random.Random, count: int = 500) -> list[Piece]:
+def logs(people: list[Person], pieces: list[Piece], model: Model, rng: random.Random, count: int = 300) -> list[Piece]:
     """What the assistant was asked and what it answered: it stays in the logs and in the answer cache."""
     from .embed import Encoder
 

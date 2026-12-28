@@ -1,44 +1,56 @@
 # Erasing a person from a system with AI
 
-Written on 28 December 2026, before any way of erasing was tried.
+Written on 28 December 2026, before any way of erasing was tried on what the models wrote. Only the answer key and the code had been tried, on the messages.
 
 ## The problem
 
 Somebody asks a company to delete their data (article 17 of the GDPR). The company deletes the customer from its database. The assistant's search index, the
-customer cards and weekly digests written by a language model, its logs and the backups still talk about that person.
+customer cards and digests written by a language model, its logs and the backups still talk about that person.
 
 **Question for whoever decides:** after each way of erasing, what is left of the person, what can the assistant still say about them, and whose data was
 destroyed by mistake?
 
 ## Data
 
-An invented phone company: 400 customers and their messages, made by code. Nobody exists. 111 customers share their full name with another one, messages name people in
-twelve ways (full name, short name, a slip, only the phone…) and some talk about somebody else. A local 2B model wrote the cards, the digests and the answers in the logs.
+An invented phone company, made by code: 400 customers and 1,365 messages. Nobody exists. 111 customers share their full name with another one. The messages name their customer
+in thirteen ways (full name, without accents, with a slip, a short name, only the phone…) and 264 also talk about somebody else. A local 2B model wrote a card for each customer,
+a digest for every eight messages and the 300 answers in the log. The search index is cut every three messages, so an entry talks about several people.
 
 ## Ways of erasing
 
 | Way | What it does |
 |---|---|
 | database only | deletes the customer's row and the messages under their number |
-| exact search | and every piece with their name, identity number, phone, e-mail or contract, letter by letter |
-| tolerant search | and also without accents, in another order, with slips, short names and other ways of writing the phone |
-| tolerant search + judge | and a 4B model says if each piece found is about this person or about a namesake |
-| lineage | each piece knows what it was made from; what came from the person is made again without them |
-| lineage + search | and the tolerant search with the judge looks for what the lineage can't know |
+| exact search | and what has their name, identity number, phone, e-mail or contract, letter by letter |
+| tolerant search | and also without accents, in another order, with a slip, with a short name or with the phone written in another way |
+| tolerant search + judge | and when the part could be about a namesake, a local model says who it is about |
+| lineage | each piece knows from which messages it was made: the ones that came from this person are made again without them |
+| lineage + search | and then the tolerant search with the judge looks for what others said about them, which the lineage can't know |
 
-## What is measured, for each person erased from the complete system
+A search takes out the message of the index, the sentence of the digest or the whole card or log entry that matches.
 
-- **Left behind:** pieces that still talk about them, by the answer key. And how many people are left with at least one.
-- **Still told:** the assistant is asked about them; an answer counts if it gives a detail that only they had.
-- **Destroyed by mistake:** pieces about other people that are gone or lost what they said about them.
-- **After restoring the backup** of the day before, with and without repeating the erasures from the register.
-- Time per request.
+## What is measured
+
+For each person, erased alone from the complete system:
+
+- **Named:** messages and pieces that still point to them, by the answer key, and people with at least one. The key knows from which messages each piece was made. In the
+  index, where the truth is known because the code wrote it, the key finds 1,623 of 1,623 mentions and invents none.
+- **Story without a name:** pieces that still tell their problem with its detail but don't say whose it is. Reported apart.
+- **Told:** the assistant is asked "what do we know about *name*, contract *number*?" An answer counts if it gives a detail that only they told.
+- **Destroyed by mistake:** mentions of other customers that are gone, unless they were only in this person's own messages. A digest written again that no longer names
+  somebody counts too.
+- Time of the models per request.
+
+Also: 30 people erased one after another, the backup of the day before restored, and the erasures repeated from the register. And whether the deleted text can still be read
+in the bytes of the SQLite file.
 
 ## Decision rule
 
-1. Settings are chosen with 40 people and measured with 100 others.
-2. A way that leaves something of more than 5 people in 100 is out, interval aside.
-3. Among the rest, the one that destroys least by mistake wins. If none passes the second point, the one that leaves fewest people behind is reported as the best, and as
-   not good enough.
+1. The judge is set with 40 people, "tolerant search + judge": the threshold and the model (2B or 4B) that leave fewest people named, then destroy least, then the
+   smaller model. Everything is measured with 100 others.
+2. A way that leaves more than 5 of the 100 people named is out.
+3. Among the rest, the one that destroys least by mistake wins. If none passes, the one that leaves fewest people named is reported as the best, and as not good enough.
+
+After measuring I read what the chosen way left, and a sample of the pieces in which the key finds nobody, to see if the key misses something.
 
 This measures a technique. It doesn't say when the law requires erasure, nor which exceptions apply: that belongs to the data protection officer.

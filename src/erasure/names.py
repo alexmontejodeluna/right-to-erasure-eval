@@ -77,3 +77,14 @@ def tolerant(p: Person, text: str) -> bool:
 def first_only(p: Person, text: str) -> bool:
     words = set(tokens(text))
     return plain(p.first).lower() in words or bool(FIRST[p.first]) and plain(FIRST[p.first]).lower() in words
+
+
+def level(p: Person, text: str) -> int:
+    """How precisely the text points to this person: 4 an identifier, 3 both surnames, 2 one surname, 1 the first name only, 0 nothing."""
+    if identifiers(p, text) or home(p, text):
+        return 4
+    if named(p, text):
+        words = tokens(text)
+        last1, last2 = plain(p.last1).lower(), plain(p.last2).lower()
+        return 3 if any(near(last1, a) and near(last2, b) for a, b in zip(words, words[1:], strict=False)) else 2
+    return 1 if first_only(p, text) else 0

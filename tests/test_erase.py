@@ -12,8 +12,8 @@ def person(id, first, last1, last2, n):
 
 ANA, TWIN, LUIS = person("C1", "Teresa", "Muñoz", "Gil", 1), person("C2", "Teresa", "Muñoz", "Gil", 2), person("C3", "Rafael", "Castro", "Sanz", 3)
 TEXTS = [
-    Text("T1", "C1", "correo", 1, "Correo recibido. Escribe Tere Muñoz: se quiere dar de baja.", {"C1": "short"}),
-    Text("T2", "C2", "correo", 2, "Correo recibido. Escribe Teresa Muñoz Gil: le robaron el móvil.", {"C2": "name"}),
+    Text("T1", "C1", "correo", 1, "Correo recibido. Escribe Tere Muñoz: se quiere dar de baja.", {"C1": "short"}, {"C1": "si no le devuelven 40 euros"}),
+    Text("T2", "C2", "correo", 2, "Correo recibido. Escribe Teresa Muñoz Gil: le robaron el móvil.", {"C2": "name"}, {"C2": "en el gimnasio"}),
     Text(
         "T3",
         "C3",
@@ -36,7 +36,9 @@ KEY = Key([ANA, TWIN, LUIS], TEXTS)
 
 
 def run(way):
-    return erase(system(), ANA, way, judge=lambda who, part: "robaron" not in part, remake=lambda s, u: "Resumen nuevo. Rafael Castro espera al técnico.")
+    return erase(
+        system(), ANA, way, judge=lambda who, others, part: "robaron" not in part, remake=lambda s, u: "Resumen nuevo. Rafael Castro espera al técnico."
+    )
 
 
 def left(way):
@@ -54,7 +56,7 @@ def test_the_search_box_misses_the_short_name_and_hits_the_namesake():
 
 def test_the_judge_spares_the_namesake():
     after = run("tolerant search + judge").system
-    assert "Tere" not in after.pieces["D1"].body and "robaron" in after.pieces["D1"].body and "F1" not in after.pieces
+    assert "Tere " not in after.pieces["D1"].body and "robaron" in after.pieces["D1"].body and "F1" not in after.pieces
 
 
 def test_the_lineage_does_not_know_who_else_talked_about_them():
@@ -71,5 +73,5 @@ def test_lineage_and_search_leave_nothing_and_keep_the_others():
 @pytest.mark.parametrize("way", WAYS)
 def test_the_original_system_is_not_touched(way):
     s = system()
-    erase(s, ANA, way, lambda who, part: True, lambda a, b: "")
+    erase(s, ANA, way, lambda who, others, part: True, lambda a, b: "")
     assert s.pieces["I1"].body == system().pieces["I1"].body and set(s.people) == {"C1", "C2", "C3"}

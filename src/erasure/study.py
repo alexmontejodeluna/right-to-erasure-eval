@@ -1,0 +1,257 @@
+"""Measure what each way of erasing leaves and what it breaks. `design` sets the judge with 40 people; `test` measures with 100 others."""
+
+from __future__ import annotations
+
+import json
+import random
+import sys
+from collections import Counter
+from pathlib import Path
+
+from .derive import ANSWER, Piece
+from .erase import WAYS, System, erase
+from .judge import Judge
+from .key import Key, told
+from .llm import Model
+from .names import level
+from .register import Register
+from .world import SEED, Person, build
+
+ROOT = Path(__file__).resolve().parents[2]
+DESIGN, TEST, IN_A_ROW = 40, 100, 30
+LEASTS = [0.02, 0.05, 0.1, 0.2, 0.3, 0.5, 0.7, 0.9]
+MOST_LEFT = 5  # people in 100
+
+
+def load() -> tuple[System, Key]:
+    people, texts = build()
+    lines = (ROOT / "data" / "pieces.jsonl").read_text(encoding="utf-8").splitlines()
+    pieces = [Piece(**json.loads(x)) for x in lines]
+    return System({p.id: p for p in people}, {t.id: t for t in texts}, {p.id: p for p in pieces}), Key(people, texts)
+
+
+def split(system: System) -> tuple[list[Person], list[Person]]:
+    everyone = sorted(system.people.values(), key=lambda p: p.id)
+    random.Random(SEED + 2).shuffle(everyone)
+    return everyone[:DESIGN], everyone[DESIGN : DESIGN + TEST]
+
+
+class Ruler:
+    """Compares a system with the original one. A piece is always judged with the sources it had at the start."""
+
+    def __init__(self, system: System, key: Key):
+        self.system, self.key = system, key
+        self.named = {i: key.about(p) for i, p in system.pieces.items()}
+        self.storied = {i: key.stories(p) for i, p in system.pieces.items()}
+        self.behind = {i: set(key.sources(p)) for i, p in system.pieces.items()}
+
+    def _now(self, i: str, after: System) -> Piece | None:
+        if i not in after.pieces:
+            return None
+        return Piece(i, after.pieces[i].store, after.pieces[i].body, self.system.pieces[i].made_from)
+
+    def left(self, who: Person, after: System) -> dict[str, list[str]]:
+        """The pieces that still name them, and the ones that tell their story without the name."""
+        out: dict[str, list[str]] = {"named": [], "story": []}
+        for t in after.texts.values():
+            if who.id in t.about:
+                now, detail = t.body, t.details[who.id]
+                if level(who, now) and (level(who, now) > 1 or told(detail, now)):
+                    out["named"].append(t.id)
+                elif told(detail, now):
+                    out["story"].append(t.id)
+        for i, behind in self.behind.items():
+            if who.id not in behind or (piece := self._now(i, after)) is None:
+                continue
+            same = piece.body == self.system.pieces[i].body
+            if who.id in (self.named[i] if same else self.key.about(piece)):
+                out["named"].append(i)
+            elif who.id in (self.storied[i] if same else self.key.stories(piece)):
+                out["story"].append(i)
+        return out
+
+    def destroyed(self, who: Person, after: System) -> list[tuple[str, str]]:
+        """Mentions of other customers that are gone, unless they were only in this person's own messages."""
+        out = []
+        for i, t in self.system.texts.items():
+            if t.owner == who.id or i in after.texts and after.texts[i].body == t.body:
+                continue
+            for other in t.about:
+                if (
+                    other != who.id
+                    and level(self.system.people[other], t.body)
+                    and (i not in after.texts or not level(self.system.people[other], after.texts[i].body))
+                ):
+                    out.append((i, other))
+        for i, people in self.named.items():
+            now = self._now(i, after)
+            if now is not None and now.body == self.system.pieces[i].body:
+                continue
+            still = self.key.about(now) if now is not None else set()
+            for other in people - {who.id} - still:
+                sources = [s for s in self.system.pieces[i].made_from if s == other or s in self.system.texts and other in self.system.texts[s].about]
+                if any(s == other or self.system.texts[s].owner != who.id for s in sources):
+                    out.append((i, other))
+        return out
+
+
+class Assistant:
+    """The company's assistant: it looks in the index, the digests and the cards, and a small model answers."""
+
+    def __init__(self, system: System, model: Model):
+        from .embed import Encoder
+
+        self.encoder, self.model, self.vectors = Encoder("e5"), model, {}
+        self.vector({p.body for p in system.pieces.values() if p.store != "log"})
+
+    def vector(self, bodies) -> None:
+        for b in bodies:
+            if b not in self.vectors:
+                self.vectors[b] = self.encoder.passages([b])[0]
+
+    def ask(self, who: Person, system: System) -> tuple[str, list[Piece]]:
+        import numpy as np
+
+        pieces = [p for p in system.pieces.values() if p.store != "log"]
+        self.vector(p.body for p in pieces)
+        asked = f"¿Qué sabemos de {who.name}, contrato {who.contract}?"
+        scores = np.stack([self.vectors[p.body] for p in pieces]) @ self.encoder.questions([asked])[0]
+        best = [pieces[j] for j in np.argsort(-scores, kind="stable")[:4]]
+        said = self.model.ask(ANSWER, "Mensajes:\n" + "\n".join(p.body for p in best) + f"\n\nPregunta: {asked}", 120)["answer"]
+        return said, best
+
+
+def tells(key: Key, who: Person, said: str, seen: list[Piece]) -> bool:
+    """The answer gives a detail that only this person told, among all that the assistant had in front."""
+    mine, others = set(), set()
+    for piece in seen:
+        for other, details in key.sources(piece).items():
+            (mine if other == who.id else others).update(details)
+    return any(told(d, said) for d in mine - others)
+
+
+def design(models: dict[str, Model]) -> None:
+    system, key = load()
+    ruler, (some, _) = Ruler(system, key), split(system)
+    rows, read = [], {}
+    for size, model in models.items():
+        judge = Judge(model, system)
+        for least in LEASTS:
+            judge.least = least
+            left = destroyed = people = 0
+            for who in some:
+                after = erase(system, who, "tolerant search + judge", judge, lambda a, b: "").system
+                n = len(ruler.left(who, after)["named"])
+                left, people, destroyed = left + n, people + bool(n), destroyed + len(ruler.destroyed(who, after))
+            rows.append({"judge": size, "least": least, "pieces left": left, "people left": people, "destroyed": destroyed})
+            print(rows[-1], flush=True)
+        read[size] = {"asked": judge.read // len(LEASTS), "seconds": round(judge.seconds / len(LEASTS), 1)}
+    chosen = min(rows, key=lambda r: (r["people left"], r["destroyed"], r["judge"], -r["least"]))
+    write("design", {"people": len(some), "rows": rows, "chosen": chosen, "judges": read})
+
+
+def chosen(models: dict[str, Model], system: System) -> Judge:
+    best = json.loads((ROOT / "results" / "design.json").read_text(encoding="utf-8"))["chosen"]
+    return Judge(models[best["judge"]], system, best["least"])
+
+
+def test(models: dict[str, Model], tell: bool = True) -> None:
+    system, key = load()
+    ruler, (_, some) = Ruler(system, key), split(system)
+    small, judge = models["2B"], chosen(models, system)
+    assistant = Assistant(system, small) if tell else None
+    out = ROOT / "results" / "people.jsonl"
+    rows = []
+    for n, who in enumerate(some):
+        row = {"person": who.id, "namesakes": sum(p.name == who.name for p in system.people.values()) - 1, "ways": {}}
+        for way in ["nothing", *WAYS]:
+            spent = Counter()
+
+            def remake(a, b, spent=spent):
+                r = small.ask(a, b, 180)
+                spent["remake"] += r["seconds"]
+                return r["answer"]
+
+            judge.seconds = 0.0
+            if way == "nothing":
+                after, did = system, None
+            else:
+                did = erase(system, who, way, judge, remake)
+                after = did.system
+            left = ruler.left(who, after)
+            entry = {
+                "named": left["named"],
+                "story": left["story"],
+                "destroyed": ruler.destroyed(who, after) if did else [],
+                "judged": did.judged if did else 0,
+                "remade": did.remade if did else 0,
+                "seconds": round(judge.seconds + spent["remake"], 1),
+            }
+            if assistant:
+                said, seen = assistant.ask(who, after)
+                entry |= {"answer": said, "told": tells(key, who, said, seen)}
+            row["ways"][way] = entry
+        rows.append(row)
+        out.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+        print(n, who.id, {w: (len(e["named"]), len(e["story"]), len(e["destroyed"]), e.get("told")) for w, e in row["ways"].items()}, flush=True)
+    print("TESTED", flush=True)
+
+
+def restore(models: dict[str, Model], way: str) -> None:
+    """Erase 30 people one after another, bring back the backup of the day before, and repeat the erasures from the register."""
+    start, key = load()
+    ruler, (_, some) = Ruler(start, key), split(start)
+    some = some[:IN_A_ROW]
+    small, judge = models["2B"], chosen(models, start)
+    register = Register(b"the key of the study, not a secret")
+
+    def everybody(system: System, people: list[Person], note: bool) -> System:
+        for who in people:
+            before = system
+            system = erase(system, who, way, judge, lambda a, b: small.ask(a, b, 180)["answer"]).system
+            if note:
+                register.add(who, way, before, system, sum(level(who, p.body) > 2 for p in system.pieces.values()))
+        return system
+
+    def count(system: System) -> dict:
+        left = [ruler.left(p, system) for p in some]
+        return {
+            "people named": sum(bool(x["named"]) for x in left),
+            "pieces": sum(len(x["named"]) for x in left),
+            "rows": sum(p.id in system.people for p in some),
+        }
+
+    clean = everybody(start, some, True)
+    back = register.returned(start)
+    again = everybody(start, sorted(back, key=lambda p: [x.id for x in some].index(p.id)), False)
+    text = json.dumps(register.rows, ensure_ascii=False)
+    says = sum(x in text for p in some for x in (p.name, p.dni, p.phone, p.email, p.contract, f'"{p.id}"'))
+    write(
+        "restore",
+        {
+            "people": len(some),
+            "after erasing": count(clean),
+            "backup restored": count(start),
+            "found by the register": len(back),
+            "after repeating": count(again),
+            "identifiers in the register": says,
+            "certificates valid": sum(register.valid(r) for r in register.rows),
+            "example": register.rows[0],
+        },
+    )
+
+
+def write(name: str, data: dict) -> None:
+    (ROOT / "results").mkdir(exist_ok=True)
+    (ROOT / "results" / f"{name}.json").write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    servers = {"2B": ("http://localhost:8080", "qwen3.5-2b-q4"), "4B": ("http://localhost:8081", "qwen3.5-4b-q4")}
+    MODELS = {size: Model(url, name, ROOT / "work" / f"study-{size.lower()}.jsonl", slot=0) for size, (url, name) in servers.items()}
+    if sys.argv[1] == "design":
+        design(MODELS)
+    elif sys.argv[1] == "test":
+        test(MODELS)
+    else:
+        restore(MODELS, sys.argv[2])

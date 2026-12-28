@@ -1,0 +1,32 @@
+name: tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - name: Lint
+        run: ruff check src tests
+      - name: Tests (no model, no network)
+        run: pytest -q
+      - name: The README says what the results say
+        run: python -m erasure.report
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the desk and ask for its health
+        run: |
+          docker build -t erasure .
+          docker run -d --name desk -p 8095:8095 -e ERASURE_KEY=only-for-this-test-0001 -e ERASURE_TOKEN=only-for-this-test-0002 erasure
+          for i in $(seq 20); do curl -sf localhost:8095/health && exit 0; sleep 1; done
+          docker logs desk; exit 1
