@@ -88,3 +88,38 @@ def level(p: Person, text: str) -> int:
         last1, last2 = plain(p.last1).lower(), plain(p.last2).lower()
         return 3 if any(near(last1, a) and near(last2, b) for a, b in zip(words, words[1:], strict=False)) else 2
     return 1 if first_only(p, text) else 0
+
+
+def spans(p: Person, text: str) -> list[tuple[int, int]]:
+    """Where the text points to this person, to underline it."""
+    low = plain(text).lower()
+    if len(low) != len(text):
+        return []
+    out = []
+    phone = r"[ .-]?".join(p.phone.replace(" ", ""))
+    for pattern in (phone, *(re.escape(plain(x).lower()) for x in (p.dni, p.contract, p.email, p.address))):
+        out += [m.span() for m in re.finditer(pattern, low)]
+    if not out or named(p, text):
+        firsts = {plain(p.first).lower(), *([plain(FIRST[p.first]).lower()] if FIRST[p.first] else [])}
+        lasts = [plain(p.last1).lower(), plain(p.last2).lower()]
+        words = [(m.group(), *m.span()) for m in re.finditer(r"[^\W_]+", low)]
+        full = named(p, text)
+        for i, (w, a, b) in enumerate(words):
+            if not any(near(f, w) if full else f == w for f in firsts):
+                continue
+            start, end = a, b
+            for v, _, e in words[i + 1 : i + 3]:
+                if not any(near(x, v) for x in lasts):
+                    break
+                end = e
+            if i > 1 and near(lasts[0], words[i - 2][0]) and near(lasts[1], words[i - 1][0]):
+                start = words[i - 2][1]
+            if not full or end > b or start < a:
+                out.append((start, end))
+    joined: list[tuple[int, int]] = []
+    for a, b in sorted(set(out)):
+        if joined and a <= joined[-1][1]:
+            joined[-1] = (joined[-1][0], max(b, joined[-1][1]))
+        else:
+            joined.append((a, b))
+    return joined

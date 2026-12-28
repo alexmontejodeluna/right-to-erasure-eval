@@ -241,17 +241,66 @@ def restore(models: dict[str, Model], way: str) -> None:
     )
 
 
+def metrics() -> None:
+    import numpy as np
+    from scipy.stats import beta
+
+    rows = [json.loads(x) for x in (ROOT / "results" / "people.jsonl").read_text(encoding="utf-8").splitlines()]
+    n, rng = len(rows), np.random.default_rng(1)
+    pick = rng.integers(0, n, (10_000, n))
+    system, key = load()
+
+    def share(yes: list[bool]) -> dict:
+        k = sum(yes)
+        low = beta.ppf(0.025, k, n - k + 1) if k else 0.0
+        high = beta.ppf(0.975, k + 1, n - k) if k < n else 1.0
+        return {"n": k, "ci": [round(100 * float(low), 1), round(100 * float(high), 1)]}
+
+    def store(i: str) -> str:
+        return "message" if i in system.texts else system.pieces[i].store
+
+    out = {}
+    for w in ["nothing", *WAYS]:
+        e = [r["ways"][w] for r in rows]
+        people, told_by = share([bool(x["named"]) for x in e]), share([x["told"] for x in e])
+        lost = np.array([len(x["destroyed"]) for x in e])
+        out[w] = {
+            "people": people["n"],
+            "people_ci": people["ci"],
+            "pieces": sum(len(x["named"]) for x in e),
+            "pieces by store": dict(sorted(Counter(store(i) for x in e for i in x["named"]).items())),
+            "people with a story": sum(bool(x["story"]) for x in e),
+            "stories": sum(len(x["story"]) for x in e),
+            "told": told_by["n"],
+            "told_ci": told_by["ci"],
+            "destroyed": round(float(lost.mean()), 2),
+            "destroyed_ci": [round(float(x), 2) for x in np.percentile(lost[pick].mean(axis=1), [2.5, 97.5])],
+            "destroyed by store": dict(sorted(Counter(store(i) for x in e for i, _ in x["destroyed"]).items())),
+            "judged": round(sum(x["judged"] for x in e) / n, 2),
+            "remade": round(sum(x["remade"] for x in e) / n, 2),
+            "seconds": round(float(np.median([x["seconds"] for x in e])), 1),
+            "most seconds": max(x["seconds"] for x in e),
+        }
+    passed = [w for w in WAYS if 100 * out[w]["people"] / n <= MOST_LEFT]
+    best = min(passed, key=lambda w: out[w]["destroyed"]) if passed else min(WAYS, key=lambda w: out[w]["people"])
+    write("metrics", {"people": n, "with namesakes": sum(r["namesakes"] > 0 for r in rows), "ways": out, "passed": passed, "best": best})
+
+
 def write(name: str, data: dict) -> None:
     (ROOT / "results").mkdir(exist_ok=True)
     (ROOT / "results" / f"{name}.json").write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
+SERVERS = {"2B": ("http://localhost:8080", "qwen3.5-2b-q4"), "4B": ("http://localhost:8081", "qwen3.5-4b-q4")}
+MODELS = {size: Model(url, name, ROOT / "work" / f"study-{size.lower()}.jsonl", slot=0) for size, (url, name) in SERVERS.items()}
+
 if __name__ == "__main__":
-    servers = {"2B": ("http://localhost:8080", "qwen3.5-2b-q4"), "4B": ("http://localhost:8081", "qwen3.5-4b-q4")}
-    MODELS = {size: Model(url, name, ROOT / "work" / f"study-{size.lower()}.jsonl", slot=0) for size, (url, name) in servers.items()}
     if sys.argv[1] == "design":
         design(MODELS)
     elif sys.argv[1] == "test":
         test(MODELS)
+        metrics()
+    elif sys.argv[1] == "metrics":
+        metrics()
     else:
         restore(MODELS, sys.argv[2])
