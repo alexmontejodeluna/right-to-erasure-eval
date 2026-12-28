@@ -29,7 +29,7 @@ LEFT, WIDE, GAP, ROW, TOP = 262, 190, 92, 44, 92
 def draw(metrics: dict) -> str:
     width, height = LEFT + 3 * WIDE + 3 * GAP, TOP + ROW * len(WAYS) + 24
     out = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="15">',
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="15">',
         f'<rect width="{width}" height="{height}" fill="#fff"/>',
     ]
     for k, (field, title, unit) in enumerate(TITLES):
