@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1108 424" font-family="system-ui,-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="15">
+<rect width="1108" height="424" fill="#fff"/>
+<text x="262" y="36" font-weight="700" fill="#14213d">People still named</text><text x="262" y="57" fill="#4a5872" font-size="13.5">of 100</text>
+<rect x="262" y="92" width="190.0" height="18" fill="#14213d"/>
+<path d="M445.2 117H452.0M445.2 114v6M452.0 114v6" stroke="#4a5872" stroke-width="1.2" fill="none"/>
+<text x="460.0" y="106.5" fill="#14213d" font-weight="700">100</text>
+<rect x="262" y="136" width="186.2" height="18" fill="#14213d"/>
+<path d="M438.7 161H451.6M438.7 158v6M451.6 158v6" stroke="#4a5872" stroke-width="1.2" fill="none"/>
+<text x="456.2" y="150.5" fill="#14213d" font-weight="700">98</text>
+<rect x="262" y="180" width="41.8" height="18" fill="#14213d"/>
+<path d="M289.2 205H321.7M289.2 202v6M321.7 202v6" stroke="#4a5872" stroke-width="1.2" fill="none"/>
+<text x="311.8" y="194.5" fill="#14213d" font-weight="700">22</text>
+<rect x="262" y="224" width="45.6" height="18" fill="#14213d"/>
+<path d="M292.4 249H325.8M292.4 246v6M325.8 246v6" stroke="#4a5872" stroke-width="1.2" fill="none"/>
+<text x="315.6" y="238.5" fill="#14213d" font-weight="700">24</text>
+<rect x="262" y="268" width="53.2" height="18" fill="#14213d"/>
+<path d="M299.1 293H334.0M299.1 290v6M334.0 290v6" stroke="#4a5872" stroke-width="1.2" fill="none"/>
+<text x="323.2" y="282.5" fill="#14213d" font-weight="700">28</text>
+<rect x="262" y="312" width="5.7" height="18" fill="#14213d"/>
+<path d="M263.1 337H278.1M263.1 334v6M278.1 334v6" stroke="#4a5872" stroke-width="1.2" fill="none"/>
+<text x="275.7" y="326.5" fill="#14213d" font-weight="700">3</text>
+<rect x="262" y="356" width="1.0" height="18" fill="#14213d"/>
+<path d="M262.0 381H268.8M262.0 378v6M268.8 378v6" stroke="#4a5872" stroke-width="1.2" fill="none"/>
+<text x="270.0" y="370.5" fill="#14213d" font-weight="700">0</text>
+<text x="544" y="36" font-weight="700" fill="#14213d">The assistant still tells something</text><text x="544" y="57" fill="#4a5872" font-size="13.5">people of 100</text>
+<rect x="544" y="92" width="146.3" height="18" fill="#14213d"/>
+<path d="M672.2 117H705.1M672.2 114v6M705.1 114v6" stroke="#4a5872" stroke-width="1.2" fill="none"/>
+<text x="698.3" y="106.5" fill="#14213d" font-weight="700">77</text>
+<rect x="544" y="136" width="17.1" height="18" fill="#14213d"/>
+<path d="M552.0 161H575.2M552.0 158v6M575.2 158v6" stroke="#4a5872" stroke-width="1.2" fill="none"/>
+<text x="569.1" y="150.5" fill="#14213d" font-weight="700">9</text>
+<rect x="544" y="180" width="1.0" height="18" fill="#14213d"/>
+<path d="M544.0 205H550.8M544.0 202v6M550.8 202v6" stroke="#4a5872" stroke-width="1.2" fill="none"/>
+<text x="552.0" y="194.5" fill="#14213d" font-weight="700">0</text>
+<rect x="544" y="224" width="1.0" height="18" fill="#14213d"/>
+<path d="M544.0 249H550.8M544.0 246v6M550.8 246v6" stroke="#4a5872" stroke-width="1.2" fill="none"/>
+<text x="552.0" y="238.5" fill="#14213d" font-weight="700">0</text>
+<rect x="544" y="268" width="1.9" height="18" fill="#14213d"/>
+<path d="M544.0 293H554.3M544.0 290v6M554.3 290v6" stroke="#4a5872" stroke-width="1.2" fill="none"/>
+<text x="553.9" y="282.5" fill="#14213d" font-weight="700">1</text>
+<rect x="544" y="312" width="1.0" height="18" fill="#14213d"/>
+<path d="M544.0 337H550.8M544.0 334v6M550.8 334v6" stroke="#4a5872" stroke-width="1.2" fill="none"/>
+<text x="552.0" y="326.5" fill="#14213d" font-weight="700">0</text>
+<rect x="544" y="356" width="1.0" height="18" fill="#14213d"/>
+<path d="M544.0 381H550.8M544.0 378v6M550.8 378v6" stroke="#4a5872" stroke-width="1.2" fill="none"/>
+<text x="552.0" y="370.5" fill="#14213d" font-weight="700">0</text>
+<text x="826" y="36" font-weight="700" fill="#14213d">Other customers&#x27; mentions lost</text><text x="826" y="57" fill="#4a5872" font-size="13.5">per request</text>
+<rect x="826" y="92" width="1.0" height="18" fill="#c81e3a"/>
+<text x="834.0" y="106.5" fill="#14213d" font-weight="700">0.0</text>
+<rect x="826" y="136" width="71.8" height="18" fill="#c81e3a"/>
+<path d="M879.6 161H918.1M879.6 158v6M918.1 158v6" stroke="#4a5872" stroke-width="1.2" fill="none"/>
+<text x="905.8" y="150.5" fill="#14213d" font-weight="700">6.0</text>
+<rect x="826" y="180" width="157.3" height="18" fill="#c81e3a"/>
+<path d="M954.4 205H1016.0M954.4 202v6M1016.0 202v6" stroke="#4a5872" stroke-width="1.2" fill="none"/>
+<text x="991.3" y="194.5" fill="#14213d" font-weight="700">13.2</text>
+<rect x="826" y="224" width="134.2" height="18" fill="#c81e3a"/>
+<path d="M936.6 249H988.1M936.6 246v6M988.1 246v6" stroke="#4a5872" stroke-width="1.2" fill="none"/>
+<text x="968.2" y="238.5" fill="#14213d" font-weight="700">11.3</text>
+<rect x="826" y="268" width="55.3" height="18" fill="#c81e3a"/>
+<path d="M874.0 293H889.1M874.0 290v6M889.1 290v6" stroke="#4a5872" stroke-width="1.2" fill="none"/>
+<text x="889.3" y="282.5" fill="#14213d" font-weight="700">4.7</text>
+<rect x="826" y="312" width="76.7" height="18" fill="#c81e3a"/>
+<path d="M893.2 337H912.9M893.2 334v6M912.9 334v6" stroke="#4a5872" stroke-width="1.2" fill="none"/>
+<text x="910.7" y="326.5" fill="#14213d" font-weight="700">6.5</text>
+<rect x="826" y="356" width="82.2" height="18" fill="#c81e3a"/>
+<path d="M897.7 381H919.5M897.7 378v6M919.5 378v6" stroke="#4a5872" stroke-width="1.2" fill="none"/>
+<text x="916.2" y="370.5" fill="#14213d" font-weight="700">6.9</text>
+<path d="M20 82H1088" stroke="#c3cedb" stroke-width="1"/>
+<text x="20" y="107" fill="#14213d">Database only</text>
+<path d="M20 126H1088" stroke="#c3cedb" stroke-width="1"/>
+<text x="20" y="151" fill="#14213d">+ exact search</text>
+<path d="M20 170H1088" stroke="#c3cedb" stroke-width="1"/>
+<text x="20" y="195" fill="#14213d">+ search that forgives slips</text>
+<path d="M20 214H1088" stroke="#c3cedb" stroke-width="1"/>
+<text x="20" y="239" fill="#14213d">+ a model for the doubts</text>
+<path d="M20 258H1088" stroke="#c3cedb" stroke-width="1"/>
+<text x="20" y="283" fill="#14213d">Lineage</text>
+<path d="M20 302H1088" stroke="#c3cedb" stroke-width="1"/>
+<text x="20" y="327" fill="#14213d" font-weight="700">Lineage, then search</text>
+<path d="M20 346H1088" stroke="#c3cedb" stroke-width="1"/>
+<text x="20" y="371" fill="#14213d" font-weight="700">Search messages, then lineage</text>
+</svg>

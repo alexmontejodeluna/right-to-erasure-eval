@@ -24,14 +24,14 @@ def load(name: str) -> dict:
 
 def table(metrics: dict) -> str:
     rows = [
-        "| Way of erasing | People still named, of 100 | The assistant still tells something | Other customers' mentions lost, per request | …outside the digests | Model time |",
+        "| Way of erasing | People still named, of 100 | The assistant still tells something | Other customers' mentions lost, per request | …outside the digests | Model time (median) |",
         "|---|---:|---:|---:|---:|---:|",
     ]
     for w in WAYS:
         d = metrics["ways"][w]
         people, told = (f"{d[k]} ({d[f'{k}_ci'][0]:.0f}–{d[f'{k}_ci'][1]:.0f})" for k in ("people", "told"))
         lost = f"{d['destroyed']:.1f} ({d['destroyed_ci'][0]:.1f}–{d['destroyed_ci'][1]:.1f})"
-        seconds = f"{d['seconds']:.0f} s" if d["seconds"] >= 1 else "–"
+        seconds = f"{d['seconds']:.0f} s" if d["most seconds"] else "–"
         name = f"**{NAMES[w]}**" if w in metrics["passed"] else NAMES[w]
         rows.append(f"| {name} | {people} | {told} | {lost} | {d['destroyed outside digests']:.1f} | {seconds} |")
     return "\n".join(rows)

@@ -1,0 +1,40 @@
+{
+ "way": "lineage + search",
+ "people": 30,
+ "after erasing": {
+  "people named": 1,
+  "pieces": 1,
+  "rows": 0
+ },
+ "backup restored": {
+  "people named": 30,
+  "pieces": 367,
+  "rows": 30
+ },
+ "found by the register": 30,
+ "after repeating": {
+  "people named": 1,
+  "pieces": 1,
+  "rows": 0
+ },
+ "identifiers in the register": 0,
+ "certificates valid": 30,
+ "example": {
+  "customer": "13132cef737e5eaa6f431ee6b069b2c65c82eb30471f1a6c941204c0d088a8d9",
+  "when": "2026-12-28T12:51:55+00:00",
+  "way": "lineage + search",
+  "messages removed": 4,
+  "messages redacted": 3,
+  "pieces removed": {
+   "card": 2,
+   "log": 1
+  },
+  "pieces rewritten": {
+   "digest": 5,
+   "index": 7
+  },
+  "still found": 2,
+  "notes waiting for a person": 0,
+  "signature": "e8b9f69e7b645e2dcc5ba7802391d4b3e9ab5bcfa2c3406091dd84ab297c89f0"
+ }
+}

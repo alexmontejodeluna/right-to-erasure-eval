@@ -56,7 +56,7 @@ def draw(metrics: dict) -> str:
         y = TOP + i * ROW
         out.append(f'<path d="M20 {y - 10}H{width - 20}" stroke="{EDGE}" stroke-width="1"/>')
         out.append(
-            f'<text x="20" y="{y + 15}" fill="{INK}"{" font-weight=" + chr(34) + "700" + chr(34) if w == metrics["best"] else ""}>{escape(NAMES[w])}</text>'
+            f'<text x="20" y="{y + 15}" fill="{INK}"{" font-weight=" + chr(34) + "700" + chr(34) if w in metrics["passed"] else ""}>{escape(NAMES[w])}</text>'
         )
     return "\n".join([*out, "</svg>"]) + "\n"
 
