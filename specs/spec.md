@@ -1,6 +1,7 @@
 # Erasing a person from a system with AI
 
-Written on 28 December 2026, before any way of erasing was tried on what the models wrote. Only the answer key and the code had been tried, on the messages.
+Written on 28 December 2026, before any way of erasing was tried on what the models wrote. Only the answer key and the code had been tried, on the messages. Reading
+the first digests I made the key looser: the model breaks names in ways I hadn't thought of. The searches stayed as they were.
 
 ## The problem
 
@@ -33,7 +34,8 @@ A search takes out the message of the index, the sentence of the digest or the w
 
 For each person, erased alone from the complete system:
 
-- **Named:** messages and pieces that still point to them, by the answer key, and people with at least one. The key knows from which messages each piece was made. In the
+- **Named:** messages and pieces that still point to them, by the answer key, and people with at least one. The key knows from which messages each piece was made, so it also
+  counts what a model leaves of a name: the surnames alone, the first name, the street without the flat. The searches don't know the sources and can't be that loose. In the
   index, where the truth is known because the code wrote it, the key finds 1,623 of 1,623 mentions and invents none.
 - **Story without a name:** pieces that still tell their problem with its detail but don't say whose it is. Reported apart.
 - **Told:** the assistant is asked "what do we know about *name*, contract *number*?" An answer counts if it gives a detail that only they told.

@@ -1,7 +1,11 @@
+from dataclasses import replace
+
 import pytest
 
-from erasure.names import exact, identifiers, named, tolerant
-from erasure.world import Person, build
+from erasure.derive import Piece
+from erasure.key import Key
+from erasure.names import exact, identifiers, level, named, spans, tolerant
+from erasure.world import Person, Text, build
 
 P = Person("C1", "Francisco", "Muñoz", "Castro", "00012345X", "100 123 456", "francisco.munoz@example.com", "Calle Hormiga 3, 2.º B", "Montesol", "FB-700123")
 
@@ -39,3 +43,25 @@ def test_the_world_is_always_the_same_and_nobody_can_exist():
     letters = "TRWAGMYFPDXBNJZSQVHLCKE"
     assert all(p.dni[-1] != letters[int(p.dni[:-1]) % 23] and p.phone.startswith("100") and p.email.endswith("@example.com") for p in people)
     assert len({p.name for p in people}) < len(people)
+
+
+@pytest.mark.parametrize("text", ["el caso de Muñoz Castro", "una clienta de Calle Hormiga 3 espera"])
+def test_the_key_sees_what_the_search_does_not(text):
+    assert level(P, text) and spans(P, text) and not tolerant(P, text)
+
+
+def test_half_an_email_is_seen_too():
+    p = replace(P, email="francisco.munoz27@example.com")
+    assert level(p, "Francisco munoz27@example.com reporta") == 2 and not tolerant(p, "Francisco munoz27@example.com reporta")
+
+
+def test_the_words_of_a_name_belong_to_whom_they_describe():
+    other = Person(
+        "C2", "Francisco", "Gil", "Sanz", "00012346X", "100 123 457", "francisco.gil@example.com", "Calle Hormiga 30, 1.º A", "Montesol", "FB-700124"
+    )
+    texts = [Text("T1", "C1", "chat", 1, "", {"C1": "name"}, {"C1": "en el gimnasio"}), Text("T2", "C2", "chat", 1, "", {"C2": "name"}, {"C2": "por 40 euros"})]
+    key = Key([P, other], texts)
+    assert key.about(Piece("D", "digest", "A Francisco le robaron el móvil en el gimnasio.", ["T1", "T2"])) == {"C1"}
+    assert key.about(Piece("D", "digest", "Francisco Gil llama. En Calle Hormiga 30 hay avería.", ["T1", "T2"])) == {"C2"}
+    assert key.about(Piece("D", "digest", "Francisco llama.", ["T1", "T2"])) == {"C1", "C2"}
+    assert key.stories(Piece("D", "digest", "A un cliente le robaron el móvil en el gimnasio.", ["T1", "T2"])) == {"C1"}

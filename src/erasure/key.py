@@ -1,7 +1,8 @@
 """The answer key: who really appears in each piece.
 
-A person appears in a piece if it was made from something about them AND the text still points to them. When two of its sources are namesakes, each
-sentence belongs to the one it describes better: the one whose problem it tells, or the one it names more precisely. A tie counts for both.
+A person appears in a piece if it was made from something about them AND the text still points to them, even by the surnames alone or the street. The
+searches don't know the sources, so they can't afford to be that loose. When the same words could be two of the people behind the piece, they belong to
+the one that the sentence describes better: whose problem it tells, or who is named more precisely. A tie counts for both.
 """
 
 from __future__ import annotations
@@ -9,8 +10,8 @@ from __future__ import annotations
 import re
 
 from .derive import Piece
-from .names import level, tokens
-from .world import Person, Text, plain
+from .names import level, spans, tokens
+from .world import Person, Text
 
 SENTENCE = re.compile(r"(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÑ¿¡])|\n")
 EMPTY = set("a al con de del desde el en en la le los las no por porque que se si su un una y lo cada vez dia".split())
@@ -43,13 +44,11 @@ class Key:
         found: set[str] = set()
         for part in SENTENCE.split(piece.body):
             levels = {i: n for i in behind if (n := level(self.people[i], part))}
-            for i, n in levels.items():
-                first = plain(self.people[i].first)
-                score = (n if n == 4 else 0, any(told(d, part) for d in behind[i]), n)
-                rivals = [
-                    (m if m == 4 else 0, any(told(d, part) for d in behind[j]), m) for j, m in levels.items() if j != i and plain(self.people[j].first) == first
-                ]
-                if all(score >= r for r in rivals):
+            where = {i: spans(self.people[i], part) for i in levels} if len(levels) > 1 else {}
+            score = {i: (n if n == 4 else 0, any(told(d, part) for d in behind[i]), n) for i, n in levels.items()}
+            for i in levels:
+                rivals = [j for j in levels if j != i and any(a < d and c < b for a, b in where[i] for c, d in where[j])]
+                if all(score[i] >= score[j] for j in rivals):
                     found.add(i)
         return found
 

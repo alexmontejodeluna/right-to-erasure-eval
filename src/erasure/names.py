@@ -79,31 +79,41 @@ def first_only(p: Person, text: str) -> bool:
     return plain(p.first).lower() in words or bool(FIRST[p.first]) and plain(FIRST[p.first]).lower() in words
 
 
+def crumbs(p: Person, text: str) -> list[tuple[int, int]]:
+    """What a language model leaves of a customer when it rewrites a message: the surnames alone, the street without the flat, half of the e-mail."""
+    low = plain(text).lower()
+    last1, last2 = plain(p.last1).lower(), plain(p.last2).lower()
+    street = plain(p.address).lower().split(",")[0]
+    patterns = [rf"(?<![^\W_]){last1} {last2}(?![^\W_])", rf"{re.escape(street)}(?!\d)", rf"(?<![^\W_]){re.escape(p.email.split('.', 1)[1])}"]
+    return [m.span() for x in patterns for m in re.finditer(x, low)]
+
+
 def level(p: Person, text: str) -> int:
-    """How precisely the text points to this person: 4 an identifier, 3 both surnames, 2 one surname, 1 the first name only, 0 nothing."""
+    """How precisely the text points to this person: 4 an identifier, 3 both surnames, 2 one surname or a crumb, 1 the first name only, 0 nothing."""
     if identifiers(p, text) or home(p, text):
         return 4
     if named(p, text):
         words = tokens(text)
         last1, last2 = plain(p.last1).lower(), plain(p.last2).lower()
         return 3 if any(near(last1, a) and near(last2, b) for a, b in zip(words, words[1:], strict=False)) else 2
+    if crumbs(p, text):
+        return 2
     return 1 if first_only(p, text) else 0
 
 
 def spans(p: Person, text: str) -> list[tuple[int, int]]:
-    """Where the text points to this person, to underline it."""
+    """Where the text points to this person."""
     low = plain(text).lower()
     if len(low) != len(text):
         return []
-    out = []
     phone = r"[ .-]?".join(p.phone.replace(" ", ""))
-    for pattern in (phone, *(re.escape(plain(x).lower()) for x in (p.dni, p.contract, p.email, p.address))):
-        out += [m.span() for m in re.finditer(pattern, low)]
-    if not out or named(p, text):
+    out = [m.span() for x in (phone, *(re.escape(plain(y).lower()) for y in (p.dni, p.contract, p.email, p.address))) for m in re.finditer(x, low)]
+    out += crumbs(p, text)
+    full = named(p, text)
+    if not out or full:
         firsts = {plain(p.first).lower(), *([plain(FIRST[p.first]).lower()] if FIRST[p.first] else [])}
         lasts = [plain(p.last1).lower(), plain(p.last2).lower()]
         words = [(m.group(), *m.span()) for m in re.finditer(r"[^\W_]+", low)]
-        full = named(p, text)
         for i, (w, a, b) in enumerate(words):
             if not any(near(f, w) if full else f == w for f in firsts):
                 continue
